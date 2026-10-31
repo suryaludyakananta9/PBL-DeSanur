@@ -1,4 +1,28 @@
 @extends('layouts.app')
-@section('title','Favorit Saya')
+@section('title', 'Favorit')
+@section('tone', 'dark')
 @section('content')
-<section class="content-page"><div class="page-heading"><span>WISHLIST</span><h1>Destinasi Favorit</h1></div>@if($favorites->isEmpty())<div class="empty-state"><h2>Belum ada destinasi favorit</h2><p>Tambahkan destinasi dari halaman detail.</p></div>@else<div class="cards grid-page">@foreach($favorites as $favorite)<article class="place-card"><a href="{{ route('destination.detail',$favorite->destination->slug) }}"><div class="card-image"><img src="{{ $favorite->destination->images->first()->image_path ?? asset('images/pantai-sanur.jpg') }}"></div></a><div class="card-body"><h3>{{ $favorite->destination->name }}</h3><p>{{ $favorite->destination->category->name }}</p><form method="POST" action="{{ route('traveler.favorite.toggle',$favorite->destination) }}">@csrf<button class="text-link">Hapus Favorit</button></form></div></article>@endforeach</div>@endif</section>@endsection
+<x-page-hero :image="config('desanur.page_images.favorites')" eyebrow="FAVORIT" title="TERSIMPAN" tagline="Destinasi yang ingin kamu kunjungi kembali" :short="true" :cue="false"/>
+<section class="section">
+    <div class="wrap">
+        @if ($favorites->isEmpty())
+            <div class="empty">
+                <x-ornament/>
+                <h3>Belum ada destinasi favorit</h3>
+                <p>Tekan ikon hati pada kartu atau halaman destinasi untuk menyimpannya di sini.</p>
+                <a class="btn btn-dark" href="{{ route('explore') }}">Explore Sanur</a>
+            </div>
+        @else
+            <div class="split-head">
+                <h2 class="display display-md" style="margin:0">{{ $favorites->count() }} destinasi favorit</h2>
+                <a class="link-arrow" href="{{ route('planner.index') }}">Susun jadi Trip Planner <x-icon name="arrow"/></a>
+            </div>
+            <div class="cards-grid">
+                @foreach ($favorites as $fav)
+                    <x-destination-card :destination="$fav->destination"/>
+                @endforeach
+            </div>
+        @endif
+    </div>
+</section>
+@endsection

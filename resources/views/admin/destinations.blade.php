@@ -1,3 +1,66 @@
 @extends('admin.layout')
-@section('title','Kelola Destinasi')
-@section('content')<div class="admin-heading"><div><span>ADMIN</span><h1>Kelola Destinasi</h1></div></div><form class="admin-filter" method="GET"><input name="q" value="{{ request('q') }}" placeholder="Cari destinasi"><select name="status"><option value="">Semua status</option><option value="published">Published</option><option value="draft">Draft</option></select><button class="btn btn-primary">Cari</button></form><details class="admin-add"><summary>+ Tambah Destinasi</summary><form class="admin-form" method="POST" action="{{ route('admin.destinations.store') }}" enctype="multipart/form-data">@csrf<label>Kategori<select name="category_id" required>@foreach($categories as $category)<option value="{{ $category->id }}">{{ $category->name }}</option>@endforeach</select></label><label>Nama<input name="name" required></label><label>Slug<input name="slug" required></label><label>Deskripsi<textarea name="description"></textarea></label><label>Alamat<input name="address"></label><label>Latitude<input name="latitude" type="number" step="0.0000001"></label><label>Longitude<input name="longitude" type="number" step="0.0000001"></label><label>Harga minimum<input name="price_min" type="number" min="0"></label><label>Harga maksimum<input name="price_max" type="number" min="0"></label><label>Jam operasional<input name="opening_hours"></label><label>Estimasi kunjungan (menit)<input name="estimated_visit_minute" type="number"></label><label>Status<select name="status"><option value="draft">Draft</option><option value="published">Published</option></select></label><label>Source URL<input name="source_url" type="url"></label><label>Gambar<input name="image" type="file" accept="image/*"></label><button class="btn btn-primary">Simpan Destinasi</button></form></details><div class="table-wrap"><table><thead><tr><th>Gambar</th><th>Nama</th><th>Kategori</th><th>Harga</th><th>Status</th><th>Aksi</th></tr></thead><tbody>@foreach($destinations as $destination)<tr><td><img class="table-image" src="{{ $destination->images->first()->image_path ?? asset('images/pantai-sanur.jpg') }}"></td><td>{{ $destination->name }}</td><td>{{ $destination->category->name }}</td><td>{{ $destination->price_min ? 'Rp'.number_format($destination->price_min,0,',','.') : 'Gratis' }}</td><td><span class="status {{ $destination->status }}">{{ ucfirst($destination->status) }}</span></td><td><form method="POST" action="{{ route('admin.destinations.update',$destination) }}" class="inline-form">@csrf @method('PUT')<input type="hidden" name="status" value="{{ $destination->status==='published'?'draft':'published' }}"><button class="table-action">{{ $destination->status==='published'?'Jadikan Draft':'Publish' }}</button></form><form method="POST" action="{{ route('admin.destinations.delete',$destination) }}" class="inline-form" onsubmit="return confirm('Hapus destinasi ini?')">@csrf @method('DELETE')<button class="table-action danger">Hapus</button></form></td></tr>@endforeach</tbody></table></div><div class="pagination">{{ $destinations->links() }}</div>@endsection
+@section('title', $title)
+@section('content')
+<div class="admin-top">
+    <div><span class="eyebrow">{{ $scope ? 'UC-13' : 'UC-12' }}</span><h1>{{ $title }}</h1></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+        @if ($scope)
+            @foreach ($categories as $c)
+                <a class="btn btn-outline btn-sm" href="{{ route('admin.destinations.create', ['category' => $c->id]) }}"><x-icon name="plus"/> {{ $c->slug === 'kuliner' ? 'Kuliner' : 'Event' }} baru</a>
+            @endforeach
+        @else
+            <a class="btn btn-dark" href="{{ route('admin.destinations.create') }}"><x-icon name="plus"/> Tambah destinasi</a>
+        @endif
+    </div>
+</div>
+@if ($scope)
+    <div class="alert" style="margin-bottom:16px">Data <strong>Event</strong> dan <strong>Kuliner</strong> dikelola sebagai destinasi pada kategori “Kuliner” dan “Event dan Aktivitas Lokal” (sesuai rancangan basis data SRS). Jadwal event dicatat pada kolom jam operasional.</div>
+@endif
+
+<form class="toolbar" method="GET">
+    <input class="input boxed" name="q" value="{{ request('q') }}" placeholder="Cari nama destinasi…">
+    <select class="select boxed" name="category">
+        <option value="">Semua kategori</option>
+        @foreach ($categories as $c)<option value="{{ $c->id }}" @selected(request('category') == $c->id)>{{ $c->name }}</option>@endforeach
+    </select>
+    <select class="select boxed" name="status">
+        <option value="">Semua status</option>
+        <option value="published" @selected(request('status') === 'published')>Published</option>
+        <option value="draft" @selected(request('status') === 'draft')>Draft</option>
+    </select>
+    <button class="btn btn-dark btn-sm" type="submit">Terapkan</button>
+</form>
+
+<div class="table-wrap">
+    <table class="table">
+        <thead><tr><th></th><th>Destinasi</th><th>Kategori</th><th>Harga</th><th>Kunjungan</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody>
+        @forelse ($destinations as $d)
+            <tr>
+                <td><img class="thumb" src="{{ $d->cover_url }}" alt="" data-fallback></td>
+                <td class="name">{{ $d->name }}<small>{{ $d->zone_label }} · {{ $d->hasCoordinates() ? 'koordinat ✓' : 'tanpa koordinat' }} · {{ $d->verified_at ? 'terverifikasi' : 'estimasi' }}</small></td>
+                <td>{{ $d->category->name }}</td>
+                <td>{{ $d->price_label }}</td>
+                <td>{{ $d->estimated_visit_minutes ? $d->estimated_visit_minutes.' mnt' : '—' }}</td>
+                <td>
+                    <form method="POST" action="{{ route('admin.destinations.status', $d) }}">@csrf @method('PATCH')
+                        <input type="hidden" name="status" value="{{ $d->status === 'published' ? 'draft' : 'published' }}">
+                        <button class="status {{ $d->status }}" style="border:0;cursor:pointer" type="submit" title="Klik untuk ubah status">{{ $d->status }}</button>
+                    </form>
+                </td>
+                <td>
+                    <div class="row-actions">
+                        <a class="mini-btn" href="{{ route('admin.destinations.edit', $d) }}"><x-icon name="edit"/> Ubah</a>
+                        @if ($d->status === 'published')<a class="mini-btn" href="{{ route('destination.detail', $d->slug) }}" target="_blank"><x-icon name="arrow-up-right"/></a>@endif
+                        <form method="POST" action="{{ route('admin.destinations.delete', $d) }}">@csrf @method('DELETE')<button class="mini-btn danger" type="submit" data-confirm="Hapus destinasi “{{ $d->name }}”?"><x-icon name="trash"/></button></form>
+                    </div>
+                </td>
+            </tr>
+        @empty
+            <tr><td colspan="7" class="muted" style="text-align:center;padding:40px">Belum ada data.</td></tr>
+        @endforelse
+        </tbody>
+    </table>
+</div>
+<x-pager :paginator="$destinations"/>
+@endsection

@@ -7,22 +7,20 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * SRS 5.1.1 - Tabel itinerary_items
+     * id, itinerary_id FK, destination_id FK, sequence INT, planned_duration INT
      */
     public function up(): void
     {
         Schema::create('itinerary_items', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('itinerary_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('destination_id')->constrained()->restrictOnDelete();
-            $table->unsignedInteger('sequence');
-            $table->unsignedInteger('planned_duration');
+            $table->foreignId('itinerary_id')->constrained('itineraries')->cascadeOnDelete();
+            $table->foreignId('destination_id')->constrained('destinations')->restrictOnDelete();
+            $table->integer('sequence');
+            $table->integer('planned_duration');
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('itinerary_items');

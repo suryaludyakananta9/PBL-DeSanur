@@ -1,59 +1,94 @@
-# PBL-DeSanur
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# DeSanur — Sistem Informasi Rekomendasi dan Eksplorasi Wisata di Kawasan Sanur
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Proyek PBL Teknologi Rekayasa Perangkat Lunak, Politeknik Negeri Bali (Kelompok 3).
+Dibangun dengan **Laravel 13 + Livewire 4 + MySQL + Tailwind CSS 4 + Leaflet.js/OpenStreetMap** sesuai dokumen SRS.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## 1. Menjalankan proyek
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+npm install
+cp .env.example .env          # lalu atur DB_* (MySQL/MariaDB, database: desanur)
+php artisan key:generate
+php artisan migrate:fresh --seed   # PENTING: skema tabel mengikuti SRS 5.1.1
+php artisan storage:link           # agar gambar yang diunggah admin tampil
+npm run build                      # atau `npm run dev` saat pengembangan
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+> Jika database lama sudah pernah di-migrate dengan skema sebelumnya, **wajib** jalankan
+> `php artisan migrate:fresh --seed` karena kolom berubah (mis. `password_hash`, `role` enum,
+> `estimated_visit_minutes`).
 
-## Contributing
+**Akun uji (seeder)**
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Role | Email | Password |
+|---|---|---|
+| Admin (satu akun utama) | admin@desanur.id | password |
+| Wisatawan | wisatawan@desanur.id | password |
 
-## Code of Conduct
+Pengujian otomatis: `php artisan test` (memakai SQLite in-memory, tidak menyentuh database MySQL).
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Video latar Beranda
+Secara default video diambil dari Pexels (lisensi bebas pakai). Agar lebih cepat & stabil,
+unduh video pantai Sanur pilihanmu lalu simpan sebagai **`public/videos/sanur-hero.mp4`** —
+file lokal otomatis dipakai. Bisa juga diganti lewat `.env`: `DESANUR_HERO_VIDEO=https://...`.
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## 2. Keterlacakan SRS → Implementasi
 
-## License
+| ID | Kebutuhan | Implementasi |
+|---|---|---|
+| KF-01 | Registrasi (role default wisatawan) | `AuthController@register`, `auth/register.blade.php` |
+| KF-02 | Login sesuai role | `AuthController@login` → admin ke Dashboard, wisatawan ke Beranda |
+| KF-03 | Logout | `AuthController@logout` → Beranda |
+| KF-04 | Explore Sanur (published, per kategori) | Livewire `App\Livewire\Public\Explore\ExploreSanur` |
+| KF-05 | Smart Search & Filter (kata kunci, kategori, harga, minat) | Livewire `App\Livewire\Public\Search\SmartSearch` |
+| KF-06 | Detail destinasi + peta (jika ada koordinat) | `PublicController@detail`, `pages/detail.blade.php` |
+| KF-07 | Rekomendasi rule-based + alasan singkat | `App\Services\RecommendationService` |
+| KF-08 | Trip Planner 3 jam / 5 jam / 1 hari + peta (marker bernomor, garis lurus, Buka di Google Maps) | `App\Services\ItineraryService`, `TripPlannerController`, `resources/js/modules/trip-map.js` |
+| KF-09 | Simpan & kelola itinerary | `TravelerController` (simpan, lihat, ubah judul/urutan, hapus) |
+| KF-10 | Kelola favorit | Livewire `App\Livewire\Traveler\Favorite\FavoriteButton` |
+| KF-11 | Review (status pending) | `TravelerController@storeReview` |
+| KF-12 | Kelola destinasi (CRUD + status + gambar + fasilitas) | `AdminController` |
+| KF-13 | Kelola kategori, event & kuliner | `AdminController@categories`, `@eventKuliner` |
+| KF-14 | Moderasi review | `AdminController@reviews`, `@moderateReview` |
+| KNF-01 | Password hash, akses per role, validasi server | kolom `password_hash` (cast hashed), middleware `admin` & `wisatawan` |
+| KNF-05 | Transaksi DB untuk data penting | `DB::transaction` pada favorit, review, itinerary |
+| KNF-06 | Aturan rekomendasi terdokumentasi | **`config/desanur.php`** |
+| KNF-07 | Sumber & tanggal verifikasi | `source_url`, `verified_at`; UI menandai "Estimasi — belum diverifikasi" |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).f58b3ff (Setup dan Frontend)
+**Basis data** mengikuti SRS 5.1.1 persis: `users`, `categories`, `destinations`, `destination_images`,
+`facilities`, `destination_facility`, `reviews`, `favorites`, `itineraries`, `itinerary_items`.
+Event & Kuliner disimpan sebagai destinasi pada kategori *Kuliner* dan *Event dan Aktivitas Lokal*
+(tanpa tabel tambahan, sesuai ERD). Zona lokasi (Sanur Utara/Tengah/Selatan) diturunkan dari latitude.
+
+**Data awal:** 46 destinasi (44 published + 2 draft) di 5 kategori resmi. Harga, jam, dan koordinat
+adalah **estimasi** — `verified_at` dikosongkan agar ditandai belum diverifikasi. Admin perlu
+memverifikasi & mengisi sumber dari Dashboard.
+
+---
+
+## 3. Aturan bisnis (ringkas — detail di `config/desanur.php`)
+
+**Rekomendasi (UC-07)** — filter wajib: published, punya data harga, `price_min ≤ budget`,
+durasi kunjungan muat, cocok minat (jika dipilih). Skor maks 100 = minat 35 + budget 25 + durasi 20 + lokasi 20.
+
+**Trip Planner (UC-08)** — durasi 180 / 300 / 480 menit (maks 3 / 4 / 6 destinasi), jeda transfer tetap
+15 menit (bukan waktu tempuh real-time), total biaya ≤ budget, 5 jam & 1 hari memuat ≥ 1 Kuliner,
+urutan nearest-neighbour garis lurus dari lokasi pengguna / destinasi pilihan pertama.
+Peta hasil: marker bernomor, garis lurus 1 → 2 → 3, lokasi pengguna realtime (garis biru ke
+destinasi 1), dan tombol **Buka di Google Maps** (rute lengkap dengan titik awal lokasi pengguna).
+
+> Lokasi realtime memakai Geolocation API browser — hanya aktif di `https://` atau `http://localhost` / `127.0.0.1`.
+
+---
+
+## 4. Aset & kredit
+- Foto: [Pexels](https://www.pexels.com) & [Wikimedia Commons](https://commons.wikimedia.org) (dirujuk via URL).
+- Video Beranda: Pexels — *Traditional fishing boats at Bali beach at sunset* (Sergei Starostin).
+- Peta: © OpenStreetMap contributors, basemap © CARTO.
+- Desain terinspirasi tata letak situs AYANA Bali; logo & konten DeSanur orisinal.

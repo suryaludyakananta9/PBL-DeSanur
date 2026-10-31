@@ -3,9 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
+/** Kelas Facilities - Tabel facilities (SRS 5.1.1). */
 class Facility extends Model
 {
-    protected $fillable = ['name','description'];
-    public function destinations() { return $this->belongsToMany(Destination::class, 'destination_facility'); }
+    public $timestamps = false;
+
+    protected $fillable = ['name', 'description'];
+
+    public function destinations(): BelongsToMany { return $this->belongsToMany(Destination::class, 'destination_facility'); }
 }
