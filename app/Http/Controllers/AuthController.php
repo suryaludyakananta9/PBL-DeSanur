@@ -48,21 +48,22 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ], [
             'email.unique' => 'Email sudah terdaftar.',
+            'password.min' => 'Password minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
 
         // Role default: wisatawan (KF-01). Password di-hash otomatis (cast 'hashed').
-        $user = User::create([
+        User::create([
             'name' => $data['name'],
             'email' => $data['email'],
             'password_hash' => $data['password'],
             'role' => User::ROLE_WISATAWAN,
         ]);
 
-        Auth::login($user);
-        $request->session()->regenerate();
-
-        return redirect()->intended(route('home'))->with('success', 'Akun wisatawan berhasil dibuat.');
+        // UC-01 langkah 5–6: tampilkan pesan berhasil lalu arahkan ke halaman Login.
+        return redirect()->route('login')
+            ->with('success', 'Registrasi berhasil. Akun Wisatawan sudah dibuat — silakan login.')
+            ->withInput(['email' => $data['email']]);
     }
 
     public function logout(Request $request)

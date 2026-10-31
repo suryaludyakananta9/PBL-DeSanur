@@ -99,3 +99,14 @@
 @media (max-width: 480px) {
     .stat-cards { grid-template-columns: 1fr; }
 }
+
+/* Menu cepat dashboard */
+.quick-menu { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 26px; }
+.quick-menu a { display: flex; gap: 14px; align-items: center; background: #fff; border: 1px solid var(--line); padding: 18px 20px; transition: border-color .3s, transform .3s var(--ease); }
+.quick-menu a:hover { border-color: var(--ink); transform: translateY(-2px); }
+.quick-menu .icon { font-size: 26px; color: var(--brass); }
+.quick-menu strong { display: block; font-weight: 500; }
+.quick-menu small { color: var(--muted); font-size: 13px; }
+.tabs-line a { display: inline-flex; align-items: center; gap: 8px; }
+@media (max-width: 1100px) { .quick-menu { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .quick-menu { grid-template-columns: 1fr; } }

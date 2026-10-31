@@ -15,6 +15,15 @@ class DestinationImage extends Model
 
     public function destination(): BelongsTo { return $this->belongsTo(Destination::class); }
 
+    /** Operasi Class Diagram: getDetails() */
+    public function getDetails(): array { return $this->only(['id', 'destination_id', 'image_path', 'alt_text', 'sort_order']); }
+
+    /** Operasi Class Diagram: updateImage() — ubah teks alternatif / urutan / path gambar. */
+    public function updateImage(array $data): bool
+    {
+        return $this->update(array_intersect_key($data, array_flip(['image_path', 'alt_text', 'sort_order'])));
+    }
+
     /** image_path boleh berupa URL penuh atau path lokal (storage/ public). */
     public function getUrlAttribute(): string
     {

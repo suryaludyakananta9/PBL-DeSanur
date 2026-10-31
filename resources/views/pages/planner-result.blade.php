@@ -105,7 +105,7 @@
                     @elseif ($user?->isAdmin())
                         <span class="btn btn-dark is-disabled" title="Khusus Wisatawan">Simpan (khusus Wisatawan)</span>
                     @else
-                        <a class="btn btn-dark" href="{{ route('planner.save-intent') }}">Login untuk Simpan</a>
+                        <a class="btn btn-dark" href="{{ route('planner.save-intent') }}" title="Kamu akan diarahkan ke halaman Login">Simpan Itinerary</a>
                     @endif
                     <a class="btn btn-outline" href="{{ route('planner.index') }}#susun">Ubah Rencana</a>
                 @endif

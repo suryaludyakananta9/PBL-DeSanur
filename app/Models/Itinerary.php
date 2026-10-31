@@ -16,6 +16,12 @@ class Itinerary extends Model
     public function user(): BelongsTo { return $this->belongsTo(User::class); }
     public function items(): HasMany { return $this->hasMany(ItineraryItem::class)->orderBy('sequence'); }
 
+    /** Operasi Class Diagram: createItinerary() */
+    public static function createItinerary(User $user, string $title, int $durationMinutes): self
+    {
+        return $user->itineraries()->create(['title' => $title, 'duration_minutes' => $durationMinutes]);
+    }
+
     /** Operasi Class Diagram: updateTitle() */
     public function updateTitle(string $title): bool
     {

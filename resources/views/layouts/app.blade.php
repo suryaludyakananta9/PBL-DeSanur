@@ -54,9 +54,10 @@
                         <a href="{{ route('admin.dashboard') }}">Dashboard Admin</a>
                     @else
                         <a href="{{ route('traveler.favorites') }}" @class(['active' => request()->routeIs('traveler.favorites')])>Favorit</a>
-                        <a href="{{ route('traveler.itineraries') }}">Itinerary Saya</a>
-                        <a href="{{ route('traveler.profile') }}">Profil</a>
+                        <a href="{{ route('traveler.itineraries') }}" @class(['active' => request()->routeIs('traveler.itinerar*')])>Itinerary Saya</a>
+                        <a href="{{ route('traveler.profile') }}" @class(['active' => request()->routeIs('traveler.profile')])>Profil</a>
                     @endif
+                    <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Logout</button></form>
                 @else
                     <a href="{{ route('login') }}">Login</a>
                     <a href="{{ route('register') }}">Registrasi</a>

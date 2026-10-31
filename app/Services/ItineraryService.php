@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Category;
 use App\Models\Destination;
 use App\Models\Itinerary;
+use App\Models\ItineraryItem;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -263,10 +264,7 @@ class ItineraryService
     public function save(User $user, string $title, array $draft): Itinerary
     {
         return DB::transaction(function () use ($user, $title, $draft) {
-            $itinerary = $user->itineraries()->create([
-                'title' => $title,
-                'duration_minutes' => (int) config('desanur.durations.'.$draft['duration'].'.minutes'),
-            ]);
+            $itinerary = Itinerary::createItinerary($user, $title, (int) config('desanur.durations.'.$draft['duration'].'.minutes'));
             $this->syncItems($itinerary, $draft['items']);
 
             return $itinerary;
@@ -277,13 +275,9 @@ class ItineraryService
     public function syncItems(Itinerary $itinerary, array $items): void
     {
         DB::transaction(function () use ($itinerary, $items) {
-            $itinerary->items()->delete();
+            $itinerary->items()->get()->each->removeDestination();
             foreach (array_values($items) as $i => $item) {
-                $itinerary->items()->create([
-                    'destination_id' => (int) $item['id'],
-                    'sequence' => $i + 1,
-                    'planned_duration' => (int) $item['planned_duration'],
-                ]);
+                ItineraryItem::addDestination($itinerary, (int) $item['id'], $i + 1, (int) $item['planned_duration']);
             }
             $itinerary->touch();
         });

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Destination;
+use App\Models\DestinationFacility;
 use App\Models\DestinationImage;
 use App\Models\Facility;
 use App\Models\Favorite;
@@ -102,7 +103,7 @@ class AdminController extends Controller
 
         $destination = DB::transaction(function () use ($request, $data) {
             $destination = Destination::create($data['fields']);
-            $destination->facilities()->sync($data['facilities']);
+            DestinationFacility::syncFor($destination, $data['facilities']);
             $this->storeImages($request, $destination);
 
             return $destination;
@@ -124,9 +125,9 @@ class AdminController extends Controller
 
         DB::transaction(function () use ($request, $destination, $data) {
             $destination->update($data['fields']);
-            $destination->facilities()->sync($data['facilities']);
+            DestinationFacility::syncFor($destination, $data['facilities']);
             foreach ((array) $request->input('alt', []) as $imageId => $alt) {
-                $destination->images()->whereKey($imageId)->update([
+                $destination->images()->whereKey($imageId)->first()?->updateImage([
                     'alt_text' => Str::limit((string) $alt, 150, ''),
                     'sort_order' => (int) $request->input("order.$imageId", 0),
                 ]);

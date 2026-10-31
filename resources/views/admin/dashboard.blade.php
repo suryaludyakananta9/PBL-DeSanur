@@ -13,6 +13,14 @@
     <div class="stat-card"><small>Wisatawan</small><strong>{{ $stats['wisatawan'] }}</strong><span>{{ $stats['itineraries'] }} itinerary · {{ $stats['favorites'] }} favorit</span><x-icon name="user" class="bg"/></div>
 </div>
 
+{{-- Menu cepat menuju pengelolaan data (SRS 5.3.2 no.9) --}}
+<div class="quick-menu">
+    <a href="{{ route('admin.destinations') }}"><x-icon name="pin"/><span><strong>Kelola Destinasi</strong><small>CRUD &amp; status publikasi</small></span></a>
+    <a href="{{ route('admin.categories') }}"><x-icon name="layers"/><span><strong>Kelola Kategori</strong><small>{{ $stats['categories'] }} kategori</small></span></a>
+    <a href="{{ route('admin.event-kuliner') }}"><x-icon name="kite"/><span><strong>Kelola Event &amp; Kuliner</strong><small>Data pendukung</small></span></a>
+    <a href="{{ route('admin.reviews') }}"><x-icon name="chat"/><span><strong>Moderasi Review</strong><small>{{ $stats['pending'] }} menunggu</small></span></a>
+</div>
+
 <div class="admin-cols">
     <section class="panel">
         <h2>Destinasi per kategori <a href="{{ route('admin.categories') }}">Kelola kategori →</a></h2>

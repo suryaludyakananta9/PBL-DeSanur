@@ -26,3 +26,10 @@
     </div>
 </section>
 @endsection
+
+@push('scripts')
+<script>
+    // Activity Diagram UC-10: setelah favorit ditambah/dihapus, tampilkan daftar favorit terbaru.
+    document.addEventListener('livewire:init', () => window.Livewire.on('favorites-updated', () => setTimeout(() => location.reload(), 600)));
+</script>
+@endpush

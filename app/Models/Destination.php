@@ -33,7 +33,7 @@ class Destination extends Model
 
     public function category(): BelongsTo { return $this->belongsTo(Category::class); }
     public function images(): HasMany { return $this->hasMany(DestinationImage::class)->orderBy('sort_order'); }
-    public function facilities(): BelongsToMany { return $this->belongsToMany(Facility::class, 'destination_facility'); }
+    public function facilities(): BelongsToMany { return $this->belongsToMany(Facility::class, 'destination_facility')->using(DestinationFacility::class); }
     public function reviews(): HasMany { return $this->hasMany(Review::class); }
     public function approvedReviews(): HasMany { return $this->hasMany(Review::class)->where('status', Review::STATUS_APPROVED)->latest(); }
     public function favorites(): HasMany { return $this->hasMany(Favorite::class); }

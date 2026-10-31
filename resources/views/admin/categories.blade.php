@@ -4,6 +4,7 @@
 <div class="admin-top">
     <div><span class="eyebrow">UC-13</span><h1>Kelola Kategori</h1></div>
 </div>
+@include('admin._data-tabs')
 <div class="cat-cards">
     @foreach ($categories as $c)
         <form class="cat-card" method="POST" action="{{ route('admin.categories.update', $c) }}">

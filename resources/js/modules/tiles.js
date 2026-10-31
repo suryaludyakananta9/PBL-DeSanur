@@ -1,17 +1,17 @@
 import L from 'leaflet';
 
-/* Basemap berbasis data OpenStreetMap (SRS: Leaflet + OpenStreetMap).
-   "Voyager" (CARTO) memberi tampilan bersih ala aplikasi peta modern. */
+/* SRS: peta interaktif Leaflet.js + OpenStreetMap (default).
+   Gaya alternatif "Voyager" (CARTO, data OpenStreetMap) bisa dipilih lewat tombol Gaya Peta. */
 export const TILE_STYLES = [
-    {
-        name: 'Voyager',
-        url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-        options: { subdomains: 'abcd', maxZoom: 20, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>' },
-    },
     {
         name: 'OpenStreetMap',
         url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
         options: { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
+    },
+    {
+        name: 'Voyager',
+        url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+        options: { subdomains: 'abcd', maxZoom: 20, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>' },
     },
 ];
 

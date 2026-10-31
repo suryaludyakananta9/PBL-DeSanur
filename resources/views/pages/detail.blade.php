@@ -40,7 +40,11 @@
         <p class="lede reveal reveal-d2">{{ $d->description }}</p>
 
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:34px" class="reveal reveal-d3">
-            <livewire:traveler.favorite.favorite-button :destination-id="$d->id" variant="pill" />
+            @auth
+                <livewire:traveler.favorite.favorite-button :destination-id="$d->id" variant="pill" />
+            @else
+                <a class="pick-pill" href="{{ route('login') }}"><x-icon name="heart"/> Login untuk Favorit &amp; Review</a>
+            @endauth
             @if ($d->hasCoordinates())
                 <livewire:public.planner.trip-pick-button :destination-id="$d->id" />
             @endif

@@ -14,6 +14,7 @@
     </div>
 </div>
 @if ($scope)
+    @include('admin._data-tabs')
     <div class="alert" style="margin-bottom:16px">Data <strong>Event</strong> dan <strong>Kuliner</strong> dikelola sebagai destinasi pada kategori “Kuliner” dan “Event dan Aktivitas Lokal” (sesuai rancangan basis data SRS). Jadwal event dicatat pada kolom jam operasional.</div>
 @endif
 

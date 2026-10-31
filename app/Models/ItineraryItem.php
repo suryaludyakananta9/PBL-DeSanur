@@ -16,4 +16,21 @@ class ItineraryItem extends Model
 
     public function itinerary(): BelongsTo { return $this->belongsTo(Itinerary::class); }
     public function destination(): BelongsTo { return $this->belongsTo(Destination::class); }
+
+    /** Operasi Class Diagram: addDestination() — tambah destinasi ke itinerary pada urutan tertentu. */
+    public static function addDestination(Itinerary $itinerary, int $destinationId, int $sequence, int $plannedDuration): self
+    {
+        return static::create([
+            'itinerary_id' => $itinerary->id,
+            'destination_id' => $destinationId,
+            'sequence' => $sequence,
+            'planned_duration' => $plannedDuration,
+        ]);
+    }
+
+    /** Operasi Class Diagram: removeDestination() */
+    public function removeDestination(): bool
+    {
+        return (bool) $this->delete();
+    }
 }

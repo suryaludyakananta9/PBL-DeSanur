@@ -40,7 +40,10 @@ class DeSanurTest extends TestCase
     public function test_kf01_registrasi_role_default_wisatawan_dan_password_di_hash(): void
     {
         $this->post('/registrasi', ['name' => 'Uji', 'email' => 'uji@test.id', 'password' => 'rahasia123', 'password_confirmation' => 'rahasia123'])
-            ->assertRedirect();
+            ->assertRedirect(route('login')); // UC-01 langkah 6: diarahkan ke halaman Login
+        $this->assertGuest();
+        $this->post('/registrasi', ['name' => 'Uji', 'email' => 'uji@test.id', 'password' => 'pendek', 'password_confirmation' => 'beda'])
+            ->assertSessionHasErrors(['email', 'password']);
         $user = User::where('email', 'uji@test.id')->first();
         $this->assertSame('wisatawan', $user->role);
         $this->assertNotSame('rahasia123', $user->password_hash);
@@ -155,5 +158,16 @@ class DeSanurTest extends TestCase
         $this->actingAs($admin)->patch("/admin/destinasi/{$d->id}/status", ['status' => 'arsip'])->assertSessionHasErrors('status');
         $this->actingAs($admin)->patch("/admin/destinasi/{$d->id}/status", ['status' => 'draft']);
         $this->assertSame('draft', $d->fresh()->status);
+    }
+
+    public function test_knf05_backup_data_transaksi(): void
+    {
+        $this->artisan('desanur:backup')->assertSuccessful();
+    }
+
+    public function test_kf03_logout_kembali_ke_beranda(): void
+    {
+        $this->actingAs(User::where('role', 'wisatawan')->first())->post('/logout')->assertRedirect(route('home'));
+        $this->assertGuest();
     }
 }
