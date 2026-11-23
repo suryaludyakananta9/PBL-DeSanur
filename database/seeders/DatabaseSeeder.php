@@ -37,17 +37,38 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
+        // Seeder hanya untuk database kosong: menjalankannya lagi (mis. `composer setup` ulang)
+        // tidak membuat data ganda. Untuk mengulang dari awal: php artisan migrate:fresh --seed
+        if (Category::exists() || User::exists()) {
+            $this->command?->warn('Data awal sudah ada, seeder dilewati. Untuk mengulang dari awal: php artisan migrate:fresh --seed');
+
+            return;
+        }
+
         // ---------------------------------------------------------------- Users
-        User::create(['name' => 'Administrator DeSanur', 'email' => 'admin@desanur.id', 'password_hash' => 'password', 'role' => 'admin']);
-        $traveler = User::create(['name' => 'Wisatawan Sanur', 'email' => 'wisatawan@desanur.id', 'password_hash' => 'password', 'role' => 'wisatawan']);
+        // Keamanan (weak_password_detection - default credentials):
+        // password akun awal hanya "password" di mode local/testing. Di server lain dipakai
+        // DESANUR_ADMIN_PASSWORD dari .env atau password acak yang ditampilkan SEKALI di terminal.
+        $adminPassword = config('security.admin_seed_password') ?: (app()->environment('local', 'testing') ? 'password' : Str::password(20));
+        $demoPassword = app()->environment('local', 'testing') ? 'password' : Str::password(20);
+        if (! app()->environment('local', 'testing') && ! config('security.admin_seed_password')) {
+            $this->command?->warn("Password admin@desanur.id: {$adminPassword} (simpan sekarang, tidak ditampilkan lagi)");
+        }
+
+        $makeUser = fn (string $name, string $email, string $password, string $role) => tap(
+            (new User)->forceFill(['name' => $name, 'email' => $email, 'password_hash' => $password, 'role' => $role])
+        )->save();
+
+        $makeUser('Administrator DeSanur', 'admin@desanur.id', $adminPassword, User::ROLE_ADMIN);
+        $traveler = $makeUser('Wisatawan Sanur', 'wisatawan@desanur.id', $demoPassword, User::ROLE_WISATAWAN);
         $others = collect([
             ['Ayu Lestari', 'ayu@contoh.id'], ['Made Wirawan', 'made@contoh.id'], ['Sarah Jensen', 'sarah@contoh.id'],
-        ])->map(fn ($u) => User::create(['name' => $u[0], 'email' => $u[1], 'password_hash' => 'password', 'role' => 'wisatawan']));
+        ])->map(fn ($u) => $makeUser($u[0], $u[1], $demoPassword, User::ROLE_WISATAWAN));
 
         // ----------------------------------------------------------- Categories
         $categories = collect([
             ['Wisata Alam', 'wisata-alam', 'Pantai berpasir putih, laut tenang berlapis terumbu, mangrove, dan matahari terbit di pesisir timur Bali.'],
-            ['Kuliner', 'kuliner', 'Warung legendaris, pasar malam, hingga kafe tepi pantai — rasa Sanur dari pagi sampai malam.'],
+            ['Kuliner', 'kuliner', 'Warung legendaris, pasar malam, hingga kafe tepi pantai. Rasa Sanur dari pagi sampai malam.'],
             ['Aktivitas dan Rekreasi', 'aktivitas-dan-rekreasi', 'Bersepeda di jalur pesisir, snorkeling, kitesurfing, museum, dan jejak sejarah Sanur.'],
             ['Wellness dan Relaksasi', 'wellness-dan-relaksasi', 'Yoga pagi di tepi pantai, spa tradisional Bali, dan ruang hening untuk memulihkan diri.'],
             ['Event dan Aktivitas Lokal', 'event-dan-aktivitas-lokal', 'Festival desa, layang-layang raksasa, upacara adat, dan keseharian warga pesisir Sanur.'],
@@ -100,13 +121,13 @@ class DatabaseSeeder extends Seeder
             // ===== WISATA ALAM (9)
             ['Pantai Sanur', 'wisata-alam', 'Pantai ikonik di pesisir timur Bali dengan ombak tenang karena terlindung terumbu karang. Cocok untuk berenang santai, berjalan di jalur pesisir, dan menikmati jukung warna-warni.', 'Jl. Pantai Sanur, Sanur, Denpasar Selatan', -8.6790, 115.2637, 0, 0, '24 jam', 90, ['sanur_pavilion', 'sanur_boats_sunset', 'sanur_walk_mountain'], ['parkir', 'toilet', 'gazebo', 'kuliner', 'jalur'], 'published'],
             ['Pantai Matahari Terbit', 'wisata-alam', 'Titik favorit menyambut matahari terbit di Sanur Utara. Pagi hari ramai warga lokal berolahraga, perahu nelayan, dan penyeberangan menuju Nusa Penida.', 'Jl. Matahari Terbit, Sanur, Denpasar Selatan', -8.6733, 115.2647, 0, 10000, '24 jam (terbaik 05.30–07.30)', 60, ['gazebo_sunrise', 'sunrise_pavilions', 'jukung_morning'], ['parkir', 'toilet', 'kuliner', 'gazebo'], 'published'],
-            ['Pantai Sindhu', 'wisata-alam', 'Pantai berpasir putih yang tenang di Sanur Tengah, terhubung dengan beach walk. Lagunanya dangkal saat surut — aman untuk anak-anak dan keluarga.', 'Jl. Pantai Sindhu, Sanur, Denpasar Selatan', -8.6871, 115.2638, 0, 0, '24 jam', 90, ['sanur_kids_sunset', 'sanur_gazebo', 'calm_sunset'], ['toilet', 'gazebo', 'kuliner', 'jalur', 'sewa'], 'published'],
+            ['Pantai Sindhu', 'wisata-alam', 'Pantai berpasir putih yang tenang di Sanur Tengah, terhubung dengan beach walk. Lagunanya dangkal saat surut, aman untuk anak-anak dan keluarga.', 'Jl. Pantai Sindhu, Sanur, Denpasar Selatan', -8.6871, 115.2638, 0, 0, '24 jam', 90, ['sanur_kids_sunset', 'sanur_gazebo', 'calm_sunset'], ['toilet', 'gazebo', 'kuliner', 'jalur', 'sewa'], 'published'],
             ['Pantai Karang', 'wisata-alam', 'Pantai tenang dengan hamparan karang dan perahu nelayan. Spot foto pagi yang syahdu dan titik masuk snorkeling di terumbu dekat pantai.', 'Jl. Pantai Karang, Sanur, Denpasar Selatan', -8.6843, 115.2640, 0, 0, '24 jam', 60, ['sanur_rocks_couple', 'fishing_boats', 'sanur_dawn_walk'], ['gazebo', 'kuliner', 'jalur'], 'published'],
             ['Pantai Segara Ayu', 'wisata-alam', 'Pantai berlatar pohon kelapa di depan kawasan Segara Village, ideal untuk bermain pasir, berenang, dan menikmati matahari pagi.', 'Jl. Segara Ayu, Sanur, Denpasar Selatan', -8.6822, 115.2642, 0, 0, '24 jam', 75, ['sanur_photographer', 'hut_sunset', 'boats_hotel'], ['toilet', 'gazebo', 'kuliner', 'jalur'], 'published'],
             ['Pantai Semawang', 'wisata-alam', 'Pantai yang lebih sepi di Sanur Selatan dengan gazebo kayu dan pemandangan perahu. Tempat menyendiri sambil membaca atau bersepeda pelan.', 'Jl. Pantai Semawang, Sanur, Denpasar Selatan', -8.7058, 115.2582, 0, 0, '24 jam', 60, ['sanur_monochrome', 'sanur_gazebo', 'drone_boats'], ['gazebo', 'jalur', 'kuliner'], 'published'],
             ['Pantai Mertasari', 'wisata-alam', 'Pantai luas di ujung selatan Sanur, populer untuk keluarga, layang-layang, dan kitesurfing saat angin musim kemarau. Saat surut, hamparan pasirnya sangat lebar.', 'Jl. Mertasari, Sidakarya, Denpasar Selatan', -8.7128, 115.2537, 0, 5000, '24 jam', 90, ['beach_activities', 'sanur_kids_sunset', 'calm_sunset'], ['parkir', 'toilet', 'gazebo', 'kuliner'], 'published'],
             ['Pantai Padang Galak', 'wisata-alam', 'Pantai berpasir hitam di utara Sanur yang menjadi lokasi Festival Layang-Layang Bali. Anginnya kencang, langitnya lapang, cocok untuk menikmati senja.', 'Jl. Padang Galak, Kesiman, Denpasar Timur', -8.6556, 115.2688, 0, 5000, '24 jam', 60, ['kite_giant', 'sanur_sunset_silhouette'], ['parkir', 'kuliner'], 'published'],
-            ['Ekowisata Mangrove Tahura Ngurah Rai', 'wisata-alam', 'Jalur jembatan kayu menembus hutan bakau di kawasan Taman Hutan Raya Ngurah Rai. Habitat burung pantai dan kepiting — sejuk dan edukatif untuk keluarga.', 'Jl. By Pass Ngurah Rai, Suwung, Denpasar Selatan', -8.7232, 115.2335, 15000, 30000, '08.00 – 17.00', 75, ['mangrove_bridge'], ['parkir', 'toilet', 'jalur', 'pemandu'], 'published'],
+            ['Ekowisata Mangrove Tahura Ngurah Rai', 'wisata-alam', 'Jalur jembatan kayu menembus hutan bakau di kawasan Taman Hutan Raya Ngurah Rai. Habitat burung pantai dan kepiting, sejuk dan edukatif untuk keluarga.', 'Jl. By Pass Ngurah Rai, Suwung, Denpasar Selatan', -8.7232, 115.2335, 15000, 30000, '08.00 – 17.00', 75, ['mangrove_bridge'], ['parkir', 'toilet', 'jalur', 'pemandu'], 'published'],
 
             // ===== KULINER (9)
             ['Warung Mak Beng', 'kuliner', 'Warung legendaris sejak 1941 dengan satu menu andalan: ikan goreng renyah, sup ikan kepala, dan sambal khas. Antre sedikit, tapi sepadan.', 'Jl. Hang Tuah No. 45, Sanur', -8.6745, 115.2630, 50000, 75000, '08.00 – 22.00', 45, ['bali_meal_satay', 'street_food'], ['parkir', 'toilet'], 'published'],
@@ -121,25 +142,25 @@ class DatabaseSeeder extends Seeder
 
             // ===== AKTIVITAS DAN REKREASI (9)
             ['Museum Le Mayeur', 'aktivitas-dan-rekreasi', 'Rumah-museum pelukis Belgia Adrien-Jean Le Mayeur dan penari legong Ni Pollok di tepi Pantai Sanur. Menyimpan lukisan, perabot ukir, dan kisah cinta lintas budaya.', 'Jl. Hang Tuah, Pantai Sanur', -8.6772, 115.2636, 20000, 50000, 'Sabtu–Kamis 08.00 – 15.30 (Jumat 08.30 – 12.30)', 60, ['sanur_pavilion', 'hut_sunset'], ['toilet', 'pemandu', 'jalur'], 'published'],
-            ['Jalur Sepeda Pesisir Sanur', 'aktivitas-dan-rekreasi', 'Jalur paving ±5 km dari Pantai Matahari Terbit hingga Mertasari. Sewa sepeda tersedia di banyak titik — rute datar dan teduh, cocok untuk semua usia.', 'Beach Walk Sanur (Matahari Terbit – Mertasari)', -8.6905, 115.2645, 25000, 50000, '06.00 – 18.00', 90, ['sanur_dawn_walk', 'sanur_walk_mountain'], ['sewa', 'jalur', 'kuliner', 'toilet'], 'published'],
+            ['Jalur Sepeda Pesisir Sanur', 'aktivitas-dan-rekreasi', 'Jalur paving ±5 km dari Pantai Matahari Terbit hingga Mertasari. Sewa sepeda tersedia di banyak titik. Rute datar dan teduh, cocok untuk semua usia.', 'Beach Walk Sanur (Matahari Terbit – Mertasari)', -8.6905, 115.2645, 25000, 50000, '06.00 – 18.00', 90, ['sanur_dawn_walk', 'sanur_walk_mountain'], ['sewa', 'jalur', 'kuliner', 'toilet'], 'published'],
             ['Snorkeling Terumbu Sanur', 'aktivitas-dan-rekreasi', 'Naik jukung tradisional ke terumbu di lepas pantai Sanur untuk melihat ikan karang dan taman koral. Paket biasanya termasuk alat dan pemandu.', 'Titik keberangkatan Pantai Sindhu, Sanur', -8.6866, 115.2655, 150000, 300000, '08.00 – 15.00', 120, ['drone_boats', 'jukung'], ['sewa', 'pemandu', 'toilet'], 'published'],
             ['Diving Sanur Reef', 'aktivitas-dan-rekreasi', 'Penyelaman dangkal di reef Sanur untuk pemula maupun penyelam bersertifikat. Visibilitas terbaik pagi hari saat laut tenang.', 'Pantai Sanur (pusat dive operator)', -8.6800, 115.2650, 600000, 1200000, '08.00 – 16.00', 180, ['drone_boats', 'beach_activities'], ['sewa', 'pemandu', 'toilet'], 'published'],
-            ['Stand Up Paddle Pantai Sindhu', 'aktivitas-dan-rekreasi', 'Mendayung di atas papan di laguna tenang Sanur — paling nyaman pagi hari sebelum angin bertiup. Bisa sewa per jam.', 'Pantai Sindhu, Sanur', -8.6870, 115.2648, 100000, 200000, '07.00 – 17.00', 60, ['paddleboard', 'kayak'], ['sewa', 'pemandu'], 'published'],
+            ['Stand Up Paddle Pantai Sindhu', 'aktivitas-dan-rekreasi', 'Mendayung di atas papan di laguna tenang Sanur, paling nyaman pagi hari sebelum angin bertiup. Bisa sewa per jam.', 'Pantai Sindhu, Sanur', -8.6870, 115.2648, 100000, 200000, '07.00 – 17.00', 60, ['paddleboard', 'kayak'], ['sewa', 'pemandu'], 'published'],
             ['Kitesurfing Mertasari', 'aktivitas-dan-rekreasi', 'Salah satu spot kitesurfing terbaik di Bali saat angin tenggara (sekitar Juni–September). Tersedia kursus untuk pemula dengan instruktur.', 'Pantai Mertasari, Sanur', -8.7135, 115.2545, 750000, 1500000, '08.00 – 17.00 (bergantung angin)', 180, ['kite_surf', 'kite_board'], ['sewa', 'pemandu', 'toilet'], 'published'],
             ['Bali Beach Golf Course', 'aktivitas-dan-rekreasi', 'Lapangan golf 9 hole tepi pantai, salah satu yang tertua di Bali, dengan pemandangan laut dan Gunung Agung pada pagi cerah.', 'Jl. Hang Tuah, Sanur', -8.6728, 115.2615, 900000, 1500000, '06.00 – 18.00', 150, ['sanur_yachts', 'sanur_walk_mountain'], ['parkir', 'toilet', 'sewa', 'pemandu'], 'published'],
-            ['Pura & Prasasti Blanjong', 'aktivitas-dan-rekreasi', 'Situs prasasti batu bertarikh 914 M — salah satu catatan tertulis tertua di Bali — yang tersimpan di kompleks Pura Blanjong. Wajib berpakaian sopan dan memakai kain.', 'Jl. Danau Poso, Banjar Blanjong, Sanur Kauh', -8.7020, 115.2600, 0, 10000, '08.00 – 17.00', 45, ['blanjong_prasasti', 'blanjong_temple', 'blanjong_temple_2'], ['ibadah', 'pemandu'], 'published'],
+            ['Pura & Prasasti Blanjong', 'aktivitas-dan-rekreasi', 'Situs prasasti batu bertarikh 914 M, salah satu catatan tertulis tertua di Bali, yang tersimpan di kompleks Pura Blanjong. Wajib berpakaian sopan dan memakai kain.', 'Jl. Danau Poso, Banjar Blanjong, Sanur Kauh', -8.7020, 115.2600, 0, 10000, '08.00 – 17.00', 45, ['blanjong_prasasti', 'blanjong_temple', 'blanjong_temple_2'], ['ibadah', 'pemandu'], 'published'],
             ['Pasar Seni Sanur', 'aktivitas-dan-rekreasi', 'Deretan kios kerajinan, kain, lukisan, dan suvenir di tepi pantai. Tawar-menawar dengan ramah adalah bagian dari pengalaman.', 'Jl. Pantai Sindhu, Sanur', -8.6858, 115.2628, 20000, 300000, '09.00 – 20.00', 60, ['sanur_kids_attire', 'beach_activities'], ['jalur', 'kuliner'], 'published'],
 
             // ===== WELLNESS DAN RELAKSASI (9)
-            ['Power of Now Oasis', 'wellness-dan-relaksasi', 'Studio yoga bambu menghadap laut di Sanur. Kelas hatha, vinyasa, dan meditasi untuk semua level — kelas pagi paling diminati.', 'Beach Walk Mertasari, Sanur', -8.6915, 115.2648, 130000, 150000, '07.00 – 19.00 (jadwal kelas)', 90, ['yoga_group_beach', 'yoga_beach_sunrise'], ['toilet', 'pemandu', 'jalur'], 'published'],
+            ['Power of Now Oasis', 'wellness-dan-relaksasi', 'Studio yoga bambu menghadap laut di Sanur. Kelas hatha, vinyasa, dan meditasi untuk semua level. Kelas pagi paling diminati.', 'Beach Walk Mertasari, Sanur', -8.6915, 115.2648, 130000, 150000, '07.00 – 19.00 (jadwal kelas)', 90, ['yoga_group_beach', 'yoga_beach_sunrise'], ['toilet', 'pemandu', 'jalur'], 'published'],
             ['Yoga Pagi Pantai Sindhu', 'wellness-dan-relaksasi', 'Sesi yoga komunitas di atas pasir saat matahari terbit. Suasana tenang, cukup bawa matras dan air minum.', 'Pantai Sindhu, Sanur', -8.6873, 115.2643, 50000, 100000, '06.00 – 07.30', 90, ['yoga_beach_sunrise', 'meditate_garden'], ['jalur', 'pemandu'], 'published'],
-            ['Meditasi Sunrise Matahari Terbit', 'wellness-dan-relaksasi', 'Meditasi napas terpandu menghadap cakrawala timur — cara pelan memulai hari di Sanur. Gratis bila dilakukan mandiri.', 'Pantai Matahari Terbit, Sanur', -8.6737, 115.2650, 0, 50000, '05.30 – 07.00', 45, ['sunrise_pavilions', 'gazebo_sunrise'], ['gazebo', 'jalur'], 'published'],
+            ['Meditasi Sunrise Matahari Terbit', 'wellness-dan-relaksasi', 'Meditasi napas terpandu menghadap cakrawala timur, cara pelan memulai hari di Sanur. Gratis bila dilakukan mandiri.', 'Pantai Matahari Terbit, Sanur', -8.6737, 115.2650, 0, 50000, '05.30 – 07.00', 45, ['sunrise_pavilions', 'gazebo_sunrise'], ['gazebo', 'jalur'], 'published'],
             ['Jamu Traditional Spa', 'wellness-dan-relaksasi', 'Spa bernuansa Jawa-Bali dengan ramuan jamu, lulur, dan pijat tradisional di taman tropis yang teduh.', 'Jl. Danau Tamblingan, Sanur', -8.6935, 115.2632, 350000, 900000, '09.00 – 21.00', 120, ['spa_bath', 'massage'], ['toilet', 'wifi', 'parkir'], 'published'],
             ['Glo Day Spa & Salon', 'wellness-dan-relaksasi', 'Day spa modern dengan pijat Bali, refleksi, dan perawatan wajah. Harga bersahabat untuk perawatan singkat setelah bersepeda.', 'Jl. Danau Tamblingan, Sanur', -8.6985, 115.2620, 200000, 600000, '09.00 – 21.00', 90, ['massage_therapy', 'foot_massage'], ['toilet', 'wifi', 'parkir'], 'published'],
-            ['Spa at Maya Sanur', 'wellness-dan-relaksasi', 'Spa resor tepi pantai dengan ruang perawatan menghadap taman dan laut — pilihan premium untuk relaksasi panjang.', 'Jl. Danau Tamblingan No. 89M, Sanur', -8.6918, 115.2650, 800000, 2000000, '09.00 – 21.00', 120, ['couple_massage', 'spa_bath'], ['toilet', 'wifi', 'parkir', 'difabel'], 'published'],
+            ['Spa at Maya Sanur', 'wellness-dan-relaksasi', 'Spa resor tepi pantai dengan ruang perawatan menghadap taman dan laut. Pilihan premium untuk relaksasi panjang.', 'Jl. Danau Tamblingan No. 89M, Sanur', -8.6918, 115.2650, 800000, 2000000, '09.00 – 21.00', 120, ['couple_massage', 'spa_bath'], ['toilet', 'wifi', 'parkir', 'difabel'], 'published'],
             ['Sudamala Spa Sanur', 'wellness-dan-relaksasi', 'Perawatan holistik bernuansa Bali di butik resor Sudamala: pijat, lulur, dan ritual mandi bunga.', 'Jl. Sudamala No. 20, Sanur', -8.6873, 115.2598, 500000, 1300000, '09.00 – 21.00', 120, ['spa_bath', 'couple_massage'], ['toilet', 'wifi', 'parkir'], 'published'],
             ['Prama Sanur Beach Spa', 'wellness-dan-relaksasi', 'Spa resor di ujung selatan beach walk dengan pijat batu panas dan perawatan pasangan.', 'Jl. Cemara, Sanur', -8.7085, 115.2565, 450000, 1200000, '09.00 – 22.00', 90, ['massage', 'massage_therapy'], ['toilet', 'wifi', 'parkir'], 'published'],
-            ['Pijat Pantai Tradisional Sanur', 'wellness-dan-relaksasi', 'Pijat tradisional oleh terapis lokal di gazebo tepi pantai. Sederhana, ramah, dan murah — tanyakan tarif sebelum mulai.', 'Pantai Sanur (sepanjang beach walk)', -8.6810, 115.2640, 75000, 150000, '09.00 – 18.00', 60, ['foot_massage', 'sanur_gazebo'], ['gazebo', 'jalur'], 'published'],
+            ['Pijat Pantai Tradisional Sanur', 'wellness-dan-relaksasi', 'Pijat tradisional oleh terapis lokal di gazebo tepi pantai. Sederhana, ramah, dan murah. Tanyakan tarif sebelum mulai.', 'Pantai Sanur (sepanjang beach walk)', -8.6810, 115.2640, 75000, 150000, '09.00 – 18.00', 60, ['foot_massage', 'sanur_gazebo'], ['gazebo', 'jalur'], 'published'],
 
             // ===== EVENT DAN AKTIVITAS LOKAL (9)
             ['Sanur Village Festival', 'event-dan-aktivitas-lokal', 'Festival tahunan warga Sanur (umumnya Agustus) berisi bazar kuliner, pentas seni, lomba jukung, dan pameran budaya. Jadwal pasti mengikuti panitia setiap tahun.', 'Area Maisonette / Pantai Sanur', -8.6800, 115.2628, 0, 50000, 'Tahunan (umumnya Agustus)', 180, ['sanur_kids_attire', 'kecak', 'jukung'], ['parkir', 'toilet', 'kuliner'], 'published'],
@@ -149,7 +170,7 @@ class DatabaseSeeder extends Seeder
             ['Piodalan Pura Segara Sanur', 'event-dan-aktivitas-lokal', 'Upacara odalan di pura tepi laut Sanur dengan tari sakral dan gamelan. Pengunjung wajib berkain dan mengikuti arahan pemangku.', 'Pantai Matahari Terbit, Sanur', -8.6728, 115.2643, 0, 0, 'Mengikuti kalender Bali (210 hari)', 60, ['melasti', 'nyepi_prayer'], ['ibadah'], 'published'],
             ['Turtle Conservation and Education Center', 'event-dan-aktivitas-lokal', 'Pusat konservasi penyu di Pulau Serangan (±15 menit dari Sanur). Belajar siklus hidup penyu dan ikut kegiatan pelepasan tukik pada musimnya.', 'Jl. Tukad Punggawa, Serangan, Denpasar Selatan', -8.7262, 115.2348, 0, 50000, '09.00 – 17.00', 60, ['calm_sunset', 'sanur_monochrome'], ['parkir', 'toilet', 'pemandu'], 'published'],
             ['Pagi Nelayan Jukung Sanur', 'event-dan-aktivitas-lokal', 'Saksikan nelayan menurunkan jukung dan menjual hasil tangkapan di pagi hari. Potret keseharian pesisir yang autentik.', 'Pantai Karang – Pantai Sanur', -8.6835, 115.2645, 0, 0, '05.30 – 08.00', 45, ['jukung_morning', 'fishing_boats', 'jukung'], ['jalur'], 'published'],
-            ['Pertunjukan Tari Kecak & Barong', 'event-dan-aktivitas-lokal', 'Pertunjukan seni tradisi Bali di panggung desa kawasan Sanur. Jadwal dan tempat dapat berubah — konfirmasi ke pengelola sebelum datang.', 'Banjar sekitar Sanur', -8.6950, 115.2590, 100000, 150000, 'Jadwal mingguan (konfirmasi)', 90, ['kecak'], ['parkir', 'toilet'], 'published'],
+            ['Pertunjukan Tari Kecak & Barong', 'event-dan-aktivitas-lokal', 'Pertunjukan seni tradisi Bali di panggung desa kawasan Sanur. Jadwal dan tempat dapat berubah, konfirmasi ke pengelola sebelum datang.', 'Banjar sekitar Sanur', -8.6950, 115.2590, 100000, 150000, 'Jadwal mingguan (konfirmasi)', 90, ['kecak'], ['parkir', 'toilet'], 'published'],
             ['Penyeberangan Pelabuhan Sanur', 'event-dan-aktivitas-lokal', 'Pelabuhan baru Sanur untuk menyeberang ke Nusa Penida, Lembongan, dan Ceningan. Ramai aktivitas pagi hari.', 'Pelabuhan Sanur, Jl. Matahari Terbit', -8.6718, 115.2655, 150000, 300000, '06.00 – 17.00', 60, ['sanur_port', 'sanur_yachts'], ['parkir', 'toilet', 'kuliner'], 'draft'],
 
             // Draft tambahan (belum terverifikasi, tidak tampil ke publik)
@@ -179,7 +200,7 @@ class DatabaseSeeder extends Seeder
                 DestinationImage::create([
                     'destination_id' => $destination->id,
                     'image_path' => $img[$key],
-                    'alt_text' => Str::limit($name.' — Sanur, Bali', 150, ''),
+                    'alt_text' => Str::limit($name.', Sanur, Bali', 150, ''),
                     'sort_order' => $i,
                 ]);
             }

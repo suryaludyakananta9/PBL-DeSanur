@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 
 /**
- * Kelas DestinationFacility (SRS 4.6) — pivot many-to-many Destinations ↔ Facilities.
+ * Kelas DestinationFacility (SRS 4.6): pivot many-to-many Destinations ↔ Facilities.
  * Tabel destination_facility: destination_id, facility_id.
  */
 class DestinationFacility extends Pivot

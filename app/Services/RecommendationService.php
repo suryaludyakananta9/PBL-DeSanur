@@ -22,17 +22,17 @@ class RecommendationService
     /** Daftar minat (key => label). */
     public function interestOptions(): array
     {
-        return collect(config('desanur.interests'))->map(fn ($i) => $i['label'])->all();
+        return collect(config('desanur.interests'))->map(fn ($i) => __($i['label']))->all();
     }
 
     public function zoneOptions(): array
     {
-        return collect(config('desanur.zones'))->map(fn ($z) => $z['label'])->all();
+        return collect(config('desanur.zones'))->map(fn ($z) => __($z['label']))->all();
     }
 
     public function durationOptions(): array
     {
-        return collect(config('desanur.durations'))->map(fn ($d) => $d['label'])->all();
+        return collect(config('desanur.durations'))->map(fn ($d) => __($d['label']))->all();
     }
 
     public function durationMinutes(?string $key): int
@@ -115,13 +115,13 @@ class RecommendationService
                 if ($visit > $durationMinutes) {
                     return null;
                 }
-                $label = config('desanur.durations.'.$durationKey.'.label');
+                $label = mb_strtolower(__(config('desanur.durations.'.$durationKey.'.label')));
                 if ($visit <= $durationMinutes / 2) {
                     $score += $w['duration_relaxed'];
-                    $reasons[] = "Kunjungan ±{$d->visit_label}, santai untuk trip {$label}";
+                    $reasons[] = __('Kunjungan ±:visit, santai untuk trip :duration', ['visit' => $d->visit_label, 'duration' => $label]);
                 } else {
                     $score += $w['duration_fit'];
-                    $reasons[] = "Kunjungan ±{$d->visit_label}, masih muat untuk {$label}";
+                    $reasons[] = __('Kunjungan ±:visit, masih muat untuk :duration', ['visit' => $d->visit_label, 'duration' => $label]);
                 }
             }
 
@@ -132,7 +132,7 @@ class RecommendationService
                     return null;
                 }
                 $score += $w['interest_match'];
-                $reasons[] = 'Sesuai minat: '.implode(', ', $matched);
+                $reasons[] = __('Sesuai minat: :interests', ['interests' => implode(', ', array_map('__', $matched))]);
             } else {
                 $score += $w['interest_neutral'];
             }
@@ -141,17 +141,17 @@ class RecommendationService
             $isFree = (float) $d->price_min === 0.0 && (float) ($d->price_max ?? 0) === 0.0;
             if ($isFree || ($d->price_max !== null && $d->price_max <= $budget)) {
                 $score += $w['budget_full'];
-                $reasons[] = $isFree ? 'Gratis — aman untuk budget kamu' : 'Seluruh kisaran harga masuk budget';
+                $reasons[] = $isFree ? __('Gratis, aman untuk budget kamu') : __('Seluruh kisaran harga masuk budget');
             } else {
                 $score += $w['budget_partial'];
-                $reasons[] = 'Harga mulai '.$d->price_label.' masih dalam budget';
+                $reasons[] = __('Harga mulai :price masih dalam budget', ['price' => $d->price_label]);
             }
 
             // Lokasi.
             if ($zone) {
                 if ($d->zone === $zone) {
                     $score += $w['location_match'];
-                    $reasons[] = 'Berada di '.$d->zone_label;
+                    $reasons[] = __('Berada di :zone', ['zone' => $d->zone_label]);
                 }
             } else {
                 $score += $w['location_neutral'];

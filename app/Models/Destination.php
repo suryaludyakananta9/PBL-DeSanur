@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\Content;
+use App\Support\Format;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Destination extends Model
 {
     public const STATUS_PUBLISHED = 'published';
+
     public const STATUS_DRAFT = 'draft';
 
     protected $fillable = [
@@ -31,13 +34,40 @@ class Destination extends Model
         'verified_at' => 'datetime',
     ];
 
-    public function category(): BelongsTo { return $this->belongsTo(Category::class); }
-    public function images(): HasMany { return $this->hasMany(DestinationImage::class)->orderBy('sort_order'); }
-    public function facilities(): BelongsToMany { return $this->belongsToMany(Facility::class, 'destination_facility')->using(DestinationFacility::class); }
-    public function reviews(): HasMany { return $this->hasMany(Review::class); }
-    public function approvedReviews(): HasMany { return $this->hasMany(Review::class)->where('status', Review::STATUS_APPROVED)->latest(); }
-    public function favorites(): HasMany { return $this->hasMany(Favorite::class); }
-    public function itineraryItems(): HasMany { return $this->hasMany(ItineraryItem::class); }
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(DestinationImage::class)->orderBy('sort_order');
+    }
+
+    public function facilities(): BelongsToMany
+    {
+        return $this->belongsToMany(Facility::class, 'destination_facility')->using(DestinationFacility::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    public function approvedReviews(): HasMany
+    {
+        return $this->hasMany(Review::class)->where('status', Review::STATUS_APPROVED)->latest();
+    }
+
+    public function favorites(): HasMany
+    {
+        return $this->hasMany(Favorite::class);
+    }
+
+    public function itineraryItems(): HasMany
+    {
+        return $this->hasMany(ItineraryItem::class);
+    }
 
     /** Hanya destinasi berstatus published yang tampil ke publik (UC-04). */
     public function scopePublished(Builder $query): Builder
@@ -87,14 +117,14 @@ class Destination extends Model
     public function getPriceLabelAttribute(): string
     {
         if ($this->price_min === null) {
-            return 'Belum ada data harga';
+            return __('Belum ada data harga');
         }
         if ((float) $this->price_min === 0.0 && (float) ($this->price_max ?? 0) === 0.0) {
-            return 'Gratis';
+            return __('Gratis');
         }
-        $min = (float) $this->price_min === 0.0 ? 'Gratis' : 'Rp'.number_format($this->price_min, 0, ',', '.');
+        $min = (float) $this->price_min === 0.0 ? __('Gratis') : Format::rupiah($this->price_min);
         if ($this->price_max && $this->price_max > $this->price_min) {
-            return $min.' – Rp'.number_format($this->price_max, 0, ',', '.');
+            return $min.' – '.Format::rupiah($this->price_max);
         }
 
         return $min;
@@ -104,10 +134,15 @@ class Destination extends Model
     {
         $m = $this->estimated_visit_minutes;
         if (! $m) {
-            return '—';
+            return __('Belum ada data');
+        }
+        if ($m < 60) {
+            return __(':count menit', ['count' => $m]);
         }
 
-        return $m >= 60 ? (intdiv($m, 60).' jam'.($m % 60 ? ' '.($m % 60).' mnt' : '')) : $m.' menit';
+        return $m % 60
+            ? __(':hours jam :minutes mnt', ['hours' => intdiv($m, 60), 'minutes' => $m % 60])
+            : __(':hours jam', ['hours' => intdiv($m, 60)]);
     }
 
     /** Zona lokasi di kawasan Sanur, diturunkan dari latitude (lihat config/desanur.php). */
@@ -127,7 +162,32 @@ class Destination extends Model
 
     public function getZoneLabelAttribute(): string
     {
-        return config('desanur.zones.'.$this->zone.'.label', 'Kawasan Sanur');
+        return __(config('desanur.zones.'.$this->zone.'.label', 'Kawasan Sanur'));
+    }
+
+    /* ---------- Konten dalam bahasa tampilan (lihat App\Support\Content) ---------- */
+
+    public function getDisplayNameAttribute(): string
+    {
+        return (string) Content::get('destinations', $this->slug, 'name', $this->name);
+    }
+
+    public function getDisplayDescriptionAttribute(): ?string
+    {
+        return Content::get('destinations', $this->slug, 'description', $this->description);
+    }
+
+    public function getDisplayOpeningHoursAttribute(): ?string
+    {
+        return Content::hours($this->opening_hours);
+    }
+
+    /** Teks alternatif foto sampul. */
+    public function getCoverAltAttribute(): string
+    {
+        $image = $this->relationLoaded('images') ? $this->images->first() : null;
+
+        return $image ? $image->display_alt : $this->display_name;
     }
 
     public function getRatingAttribute(): ?float
@@ -153,15 +213,15 @@ class Destination extends Model
     {
         return [
             'id' => $this->id,
-            'name' => $this->name,
+            'name' => $this->display_name,
             'slug' => $this->slug,
-            'category' => $this->category?->name,
+            'category' => $this->category?->display_name,
             'lat' => $this->latitude,
             'lng' => $this->longitude,
             'image' => $this->cover_url,
             'price' => $this->price_label,
             'visit' => $this->estimated_visit_minutes,
-            'hours' => $this->opening_hours,
+            'hours' => $this->display_opening_hours,
             'url' => route('destination.detail', $this->slug),
         ];
     }

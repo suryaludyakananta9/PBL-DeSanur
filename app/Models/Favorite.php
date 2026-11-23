@@ -12,8 +12,15 @@ class Favorite extends Model
 
     protected $fillable = ['user_id', 'destination_id'];
 
-    public function user(): BelongsTo { return $this->belongsTo(User::class); }
-    public function destination(): BelongsTo { return $this->belongsTo(Destination::class); }
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function destination(): BelongsTo
+    {
+        return $this->belongsTo(Destination::class);
+    }
 
     /** Operasi Class Diagram: addFavorite() */
     public static function addFavorite(int $userId, int $destinationId): self

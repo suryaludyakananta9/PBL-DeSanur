@@ -5,6 +5,16 @@
 
     RewriteEngine On
 
+    # Keamanan (information_disclosure): tolak file tersembunyi (.env, .git, .htaccess, ...)
+    # kecuali .well-known, serta file cadangan / dump / sumber yang tidak boleh terunduh.
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+    RewriteRule \.(env|sql|bak|old|orig|swp|swo|log|ini|sh|zip|tar|gz|7z|rar|lock|yml|yaml|md|map)$ - [F,L,NC]
+    RewriteRule (^|/)(composer\.(json|lock)|package(-lock)?\.json|artisan|phpunit\.xml|vite\.config\.js)$ - [F,L,NC]
+
+    # Keamanan (http_request_smuggling / header_injection): hanya method yang dipakai aplikasi.
+    RewriteCond %{REQUEST_METHOD} !^(GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS)$
+    RewriteRule .* - [R=405,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
@@ -14,7 +24,10 @@
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
     # Redirect Trailing Slashes If Not A Folder...
+    # Keamanan (open_redirect): URL berawalan "//" (mis. //evil.com/) tidak diarahkan ulang,
+    # karena hasilnya "//evil.com" = redirect ke situs lain.
     RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} !^//
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 

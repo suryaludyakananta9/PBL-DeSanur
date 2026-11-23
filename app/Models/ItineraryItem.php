@@ -14,10 +14,17 @@ class ItineraryItem extends Model
 
     protected $casts = ['sequence' => 'integer', 'planned_duration' => 'integer'];
 
-    public function itinerary(): BelongsTo { return $this->belongsTo(Itinerary::class); }
-    public function destination(): BelongsTo { return $this->belongsTo(Destination::class); }
+    public function itinerary(): BelongsTo
+    {
+        return $this->belongsTo(Itinerary::class);
+    }
 
-    /** Operasi Class Diagram: addDestination() — tambah destinasi ke itinerary pada urutan tertentu. */
+    public function destination(): BelongsTo
+    {
+        return $this->belongsTo(Destination::class);
+    }
+
+    /** Operasi Class Diagram: addDestination(): tambah destinasi ke itinerary pada urutan tertentu. */
     public static function addDestination(Itinerary $itinerary, int $destinationId, int $sequence, int $plannedDuration): self
     {
         return static::create([

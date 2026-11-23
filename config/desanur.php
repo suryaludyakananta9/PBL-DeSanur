@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| DeSanur — Aturan Bisnis Terdokumentasi (KNF-06 Maintainability)
+| DeSanur: Aturan Bisnis Terdokumentasi (KNF-06 Maintainability)
 |--------------------------------------------------------------------------
 | Seluruh aturan rekomendasi rule-based (KF-07 / UC-07) dan Trip Planner
 | (KF-08 / UC-08) didefinisikan di file ini agar mudah dibaca, diuji, dan
@@ -141,5 +141,72 @@ return [
         'aktivitas-dan-rekreasi' => 'compass',
         'wellness-dan-relaksasi' => 'lotus',
         'event-dan-aktivitas-lokal' => 'kite',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Validasi & Keamanan (KNF-01)
+    |--------------------------------------------------------------------------
+    | Batas nilai yang dipakai validasi sisi server. Seluruh input diperiksa
+    | di server walaupun browser sudah memeriksa lebih dulu (SC-03).
+    */
+    'validation' => [
+        'budget_max' => 100000000,        // budget Rekomendasi & Trip Planner (Rp)
+        'price_max' => 100000000,         // harga destinasi (Rp)
+        'search_max_length' => 100,       // panjang kata kunci pencarian
+        'comment_min' => 5,               // review (UC-11)
+        'comment_max' => 1000,
+        'password_min' => 8,              // SRS UC-01: password minimal 8 karakter
+        'password_max' => 64,
+        'max_picks' => 10,                // destinasi yang dapat dipilih di Trip Planner
+        'max_images' => 8,                // gambar per unggahan destinasi
+        'image_max_kb' => 3072,           // 3 MB per gambar
+        'image_mimes' => ['jpg', 'jpeg', 'png', 'webp'],
+        // Cakupan wilayah hanya kawasan Sanur (SRS 1.2.2): koordinat destinasi harus di dalam kotak ini.
+        'sanur_bounds' => ['lat_min' => -8.80, 'lat_max' => -8.60, 'lng_min' => 115.20, 'lng_max' => 115.32],
+        // Kategori resmi (SRS Class Diagram): tidak dapat dihapus atau diganti slug-nya.
+        'official_categories' => ['wisata-alam', 'kuliner', 'aktivitas-dan-rekreasi', 'wellness-dan-relaksasi', 'event-dan-aktivitas-lokal'],
+    ],
+
+    /*
+    | Bahasa tampilan (hybrid). Bahasa sistem: id & en (dirender langsung oleh server).
+    | detect_device: pakai bahasa perangkat (Accept-Language) bila pengunjung belum memilih.
+    | Bahasa lain memakai Google Translate setelah dipilih lewat translate browser / menu Bahasa.
+    */
+    'locale' => [
+        'detect_device' => env('DESANUR_DETECT_LOCALE', true),
+        'native' => ['id' => 'Indonesia', 'en' => 'English'],
+    ],
+
+    /*
+    | Kuota Pengunjung (belum login). Pengunjung tetap dapat mencoba Rekomendasi
+    | (UC-07), tetapi jumlahnya dibatasi per hari. (Generate Trip Planner tidak
+    | memakai kuota: fitur itu wajib login.) Setelah kuota
+    | habis, sistem meminta Login / Registrasi sebagai Wisatawan (tanpa batas).
+    | - per_session: batas per browser (yang ditampilkan ke pengguna)
+    | - per_ip     : batas cadangan per alamat IP (mencegah akal-akalan hapus cookie;
+    |                dibuat longgar karena satu jaringan kampus/hotel bisa berbagi IP)
+    | Hanya permintaan yang berhasil menghasilkan output yang dihitung.
+    */
+    'guest_limits' => [
+        'enabled' => env('DESANUR_GUEST_LIMITS', true),
+        'decay_seconds' => 86400, // 24 jam
+        'recommendation' => [
+            'per_session' => (int) env('DESANUR_GUEST_RECOMMENDATION', 5), // Tampilkan Rekomendasi
+            'per_ip' => (int) env('DESANUR_GUEST_RECOMMENDATION_IP', 60),
+        ],
+    ],
+
+    /*
+    | Batas percobaan (rate limiting) untuk mencegah brute force dan spam.
+    | Format: jumlah percobaan per menit.
+    */
+    'rate_limits' => [
+        'login' => 5,           // per email + IP; setelah itu dikunci 1 menit
+        'register' => 5,        // per IP
+        'review' => 5,          // per pengguna
+        'personal' => 30,       // favorit & itinerary per pengguna
+        'planner' => 20,        // susun Trip Planner per IP
+        'admin' => 60,          // aksi tulis admin
     ],
 ];

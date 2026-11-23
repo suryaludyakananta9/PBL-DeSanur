@@ -2,8 +2,8 @@
 @php($d = $destination)
 <article {{ $attributes->merge(['class' => 'dest-card']) }}>
     <div class="media">
-        <img src="{{ $d->cover_url }}" alt="{{ $d->images->first()?->alt_text ?? $d->name }}" loading="lazy" data-fallback>
-        <span class="tag">{{ $d->category->name }}</span>
+        <img src="{{ $d->cover_url }}" alt="{{ $d->cover_alt }}" loading="lazy" data-fallback>
+        <span class="tag">{{ $d->category->display_name }}</span>
         <div class="actions">
             <livewire:traveler.favorite.favorite-button :destination-id="$d->id" :key="'fav-'.$d->id" />
             @if ($showPick && $d->hasCoordinates())
@@ -17,10 +17,10 @@
             @endif
         </div>
     </div>
-    <h3><a class="stretched" href="{{ route('destination.detail', $d->slug) }}">{{ $d->name }}</a></h3>
+    <h3><a class="stretched" href="{{ route('destination.detail', $d->slug) }}">{{ $d->display_name }}</a></h3>
     <div class="meta">
         <span><x-icon name="wallet"/> {{ $d->price_label }}</span>
         <span><x-icon name="clock"/> ±{{ $d->visit_label }}</span>
     </div>
-    <p>{{ $d->description }}</p>
+    <p>{{ $d->display_description }}</p>
 </article>

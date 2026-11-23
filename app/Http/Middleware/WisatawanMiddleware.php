@@ -13,9 +13,9 @@ class WisatawanMiddleware
     {
         if (! $request->user() || ! $request->user()->isWisatawan()) {
             if ($request->user()?->isAdmin()) {
-                return redirect()->route('admin.dashboard')->with('error', 'Fitur ini khusus akun Wisatawan.');
+                return redirect()->route('admin.dashboard')->with('error', __('Fitur ini khusus akun Wisatawan.'));
             }
-            abort(403, 'Fitur khusus Wisatawan.');
+            abort(403, __('Fitur khusus Wisatawan.'));
         }
 
         return $next($request);

@@ -1,0 +1,37 @@
+{{-- Kamus teks JavaScript: dibuat dari pemanggilan t('...') di resources/js. Kunci = teks Indonesia asli. --}}
+@php
+    $jsKeys = [
+        'Lokasi',
+        'Maksimal :max destinasi untuk :label. Hapus :remove destinasi atau pilih durasi lebih panjang.',
+        'Melebihi :label sebanyak :over menit. Kurangi destinasi atau pilih durasi lebih panjang.',
+        'Pilih destinasi di sebelah kanan, atau biarkan kosong agar sistem memilihkan (rule-based).',
+        'Sisa :left menit, sesuai durasi. Itinerary siap di-generate.',
+        'Mencari lokasimu…',
+        'Memproses…',
+        'Estimasi biaya melebihi budget sebanyak :over. Hapus destinasi atau naikkan budget.',
+        'Sisa :left menit dan :money dari budget. Itinerary siap di-generate.',
+        'Destinasi yang belum punya data harga tidak ikut dihitung.',
+        'Hapus dari Trip Planner',
+        'Bahasa :name dipakai otomatis di halaman berikutnya dan saat kamu kembali.',
+        'Dari translate browser',
+        'Diterjemahkan Google Translate',
+        'Penerjemah Google belum tersedia. Periksa koneksi internet.',
+        'Memuat daftar bahasa…',
+        'Bahasa tidak ditemukan.',
+        ':count menit',
+        'Arahkan',
+        'Detail',
+        'Kamu',
+        ':distance garis lurus',
+        ':distance garis lurus dari lokasimu ke destinasi 1 (realtime)',
+        'Lokasi kamu saat ini (realtime)',
+        'Lokasi kamu',
+        'Izin lokasi ditolak. Rute dimulai dari destinasi 1',
+        'Lokasi belum tersedia. Rute dimulai dari destinasi 1',
+        'Lokasi kamu tidak tersedia',
+        'Itinerary minimal berisi 1 destinasi. Gunakan tombol Hapus untuk menghapus itinerary.',
+        'Jeda video',
+        'Putar video',
+    ];
+@endphp
+<script type="application/json" id="desanur-i18n">{!! json_encode(collect($jsKeys)->mapWithKeys(fn ($k) => [$k => __($k)]), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) !!}</script>

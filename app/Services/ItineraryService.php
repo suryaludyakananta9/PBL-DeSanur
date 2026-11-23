@@ -7,6 +7,7 @@ use App\Models\Destination;
 use App\Models\Itinerary;
 use App\Models\ItineraryItem;
 use App\Models\User;
+use App\Support\Format;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -69,14 +70,14 @@ class ItineraryService
             ->get()->sortBy(fn ($d) => array_search($d->id, $pinnedIds))->values();
 
         if ($pinned->count() > $maxStops) {
-            return $this->fail("Maksimal {$maxStops} destinasi untuk durasi ".config("desanur.durations.$durationKey.label").'.');
+            return $this->fail(__('Maksimal :count destinasi untuk durasi :duration.', ['count' => $maxStops, 'duration' => __(config("desanur.durations.$durationKey.label"))]));
         }
         if ($this->usedMinutes($pinned) > $limit) {
-            return $this->fail('Destinasi pilihanmu membutuhkan ±'.$this->usedMinutes($pinned).' menit, melebihi durasi '.config("desanur.durations.$durationKey.label").'. Kurangi destinasi atau pilih durasi lebih panjang.');
+            return $this->fail(__('Destinasi pilihanmu membutuhkan ±:minutes menit, melebihi durasi :duration. Kurangi destinasi atau pilih durasi lebih panjang.', ['minutes' => $this->usedMinutes($pinned), 'duration' => __(config("desanur.durations.$durationKey.label"))]));
         }
         $cost = fn (Collection $c) => $c->sum(fn ($d) => (float) ($d->price_min ?? 0));
         if ($cost($pinned) > $budget) {
-            return $this->fail('Estimasi biaya destinasi pilihanmu (Rp'.number_format($cost($pinned), 0, ',', '.').') melebihi budget.');
+            return $this->fail(__('Estimasi biaya destinasi pilihanmu (:cost) melebihi budget.', ['cost' => Format::rupiah($cost($pinned))]));
         }
 
         $selected = $pinned;
@@ -121,7 +122,7 @@ class ItineraryService
         }
 
         if ($selected->isEmpty()) {
-            return $this->fail('Tidak ditemukan destinasi yang sesuai. Coba naikkan budget, ganti minat, atau pilih durasi lain.');
+            return $this->fail(__('Tidak ditemukan destinasi yang sesuai. Coba naikkan budget, ganti minat, atau pilih durasi lain.'));
         }
 
         // 3. Urutkan (nearest-neighbour garis lurus).
@@ -223,7 +224,7 @@ class ItineraryService
 
         return [
             'duration_key' => $durationKey,
-            'duration_label' => config("desanur.durations.$durationKey.label", $limit.' menit'),
+            'duration_label' => config("desanur.durations.$durationKey.label") ? __(config("desanur.durations.$durationKey.label")) : __(':count menit', ['count' => $limit]),
             'duration_minutes' => $limit,
             'used_minutes' => $used,
             'start' => $draft['start'] ?? config('desanur.planner.default_start'),

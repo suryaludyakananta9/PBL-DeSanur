@@ -2,6 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Admin\AdminListRequest;
+use App\Http\Requests\Admin\CategoryRequest;
+use App\Http\Requests\Admin\DestinationRequest;
+use App\Http\Requests\Admin\DestinationStatusRequest;
+use App\Http\Requests\Admin\ModerateReviewRequest;
 use App\Models\Category;
 use App\Models\Destination;
 use App\Models\DestinationFacility;
@@ -11,11 +16,13 @@ use App\Models\Favorite;
 use App\Models\Itinerary;
 use App\Models\Review;
 use App\Models\User;
+use App\Support\Like;
+use App\Support\Security\ImageSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /** Admin Dashboard: UC-12 Kelola Destinasi, UC-13 Kelola Kategori/Event/Kuliner, UC-14 Moderasi Review. */
 class AdminController extends Controller
@@ -26,7 +33,7 @@ class AdminController extends Controller
             'destinations' => Destination::count(),
             'published' => Destination::published()->count(),
             'draft' => Destination::where('status', Destination::STATUS_DRAFT)->count(),
-            'unverified' => Destination::whereNull('verified_at')->count(),
+            'unverified' => Destination::where(fn ($q) => $q->whereNull('verified_at')->orWhereNull('source_url'))->count(), // NF-08
             'categories' => Category::count(),
             'pending' => Review::where('status', Review::STATUS_PENDING)->count(),
             'reviews' => Review::count(),
@@ -42,74 +49,83 @@ class AdminController extends Controller
     }
 
     // =========================================================== UC-12 Destinasi
-    public function destinations(Request $request)
+    public function destinations(AdminListRequest $request)
     {
         $query = Destination::with(['category', 'images']);
-        if ($request->filled('q')) {
-            $query->where('name', 'like', '%'.$request->q.'%');
+        if ($request->validated('q')) {
+            $query->whereRaw(Like::sql('name'), [Like::contains($request->validated('q'))]);
         }
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
+        if ($request->validated('status')) {
+            $query->where('status', $request->validated('status'));
         }
-        if ($request->filled('category')) {
-            $query->where('category_id', $request->category);
+        if ($request->validated('category')) {
+            $query->where('category_id', $request->validated('category'));
+        }
+        if ($request->validated('verifikasi')) {
+            $request->validated('verifikasi') === 'belum'
+                ? $query->where(fn ($q) => $q->whereNull('verified_at')->orWhereNull('source_url'))
+                : $query->whereNotNull('verified_at')->whereNotNull('source_url');
         }
         $destinations = $query->orderBy('category_id')->orderBy('name')->paginate(15)->withQueryString();
 
         return view('admin.destinations', [
             'destinations' => $destinations,
             'categories' => Category::orderBy('id')->get(),
-            'title' => 'Kelola Destinasi',
+            'title' => __('Kelola Destinasi'),
             'scope' => null,
         ]);
     }
 
     /** UC-13: data Event & Kuliner = destinasi pada kategori Kuliner dan Event dan Aktivitas Lokal. */
-    public function eventKuliner(Request $request)
+    public function eventKuliner(AdminListRequest $request)
     {
         $scopeCategories = Category::whereIn('slug', [Category::KULINER, Category::EVENT])->orderBy('id')->get();
         $query = Destination::with(['category', 'images'])->whereIn('category_id', $scopeCategories->pluck('id'));
-        if ($request->filled('q')) {
-            $query->where('name', 'like', '%'.$request->q.'%');
+        if ($request->validated('q')) {
+            $query->whereRaw(Like::sql('name'), [Like::contains($request->validated('q'))]);
         }
-        if ($request->filled('category')) {
-            $query->where('category_id', $request->category);
+        if ($request->validated('category')) {
+            $query->where('category_id', $request->validated('category'));
         }
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
+        if ($request->validated('verifikasi')) {
+            $request->validated('verifikasi') === 'belum'
+                ? $query->where(fn ($q) => $q->whereNull('verified_at')->orWhereNull('source_url'))
+                : $query->whereNotNull('verified_at')->whereNotNull('source_url');
+        }
+        if ($request->validated('status')) {
+            $query->where('status', $request->validated('status'));
         }
 
         return view('admin.destinations', [
             'destinations' => $query->orderBy('category_id')->orderBy('name')->paginate(15)->withQueryString(),
             'categories' => $scopeCategories,
-            'title' => 'Kelola Event & Kuliner',
+            'title' => __('Kelola Event & Kuliner'),
             'scope' => 'event-kuliner',
         ]);
     }
 
     public function createDestination(Request $request)
     {
+        $category = $request->integer('category');
         $destination = new Destination([
             'status' => Destination::STATUS_DRAFT,
-            'category_id' => $request->integer('category') ?: null,
+            'category_id' => $category && Category::whereKey($category)->exists() ? $category : null,
         ]);
 
         return view('admin.destination-form', $this->formData($destination));
     }
 
-    public function storeDestination(Request $request)
+    public function storeDestination(DestinationRequest $request)
     {
-        $data = $this->validateDestination($request);
-
-        $destination = DB::transaction(function () use ($request, $data) {
-            $destination = Destination::create($data['fields']);
-            DestinationFacility::syncFor($destination, $data['facilities']);
+        $destination = DB::transaction(function () use ($request) {
+            $destination = Destination::create($request->destinationFields());
+            DestinationFacility::syncFor($destination, $request->validated('facilities') ?? []);
             $this->storeImages($request, $destination);
 
             return $destination;
         });
 
-        return redirect()->route('admin.destinations.edit', $destination)->with('success', 'Destinasi berhasil ditambahkan.');
+        return redirect()->route('admin.destinations.edit', $destination)->with('success', __('Destinasi berhasil ditambahkan.'));
     }
 
     public function editDestination(Destination $destination)
@@ -119,37 +135,38 @@ class AdminController extends Controller
         return view('admin.destination-form', $this->formData($destination));
     }
 
-    public function updateDestination(Request $request, Destination $destination)
+    public function updateDestination(DestinationRequest $request, Destination $destination)
     {
-        $data = $this->validateDestination($request, $destination);
-
-        DB::transaction(function () use ($request, $destination, $data) {
-            $destination->update($data['fields']);
-            DestinationFacility::syncFor($destination, $data['facilities']);
-            foreach ((array) $request->input('alt', []) as $imageId => $alt) {
-                $destination->images()->whereKey($imageId)->first()?->updateImage([
-                    'alt_text' => Str::limit((string) $alt, 150, ''),
-                    'sort_order' => (int) $request->input("order.$imageId", 0),
+        DB::transaction(function () use ($request, $destination) {
+            $destination->update($request->destinationFields($destination));
+            DestinationFacility::syncFor($destination, $request->validated('facilities') ?? []);
+            // Hanya gambar milik destinasi ini yang dapat diubah (whereKey pada relasi).
+            foreach ((array) ($request->validated('alt') ?? []) as $imageId => $alt) {
+                $destination->images()->whereKey((int) $imageId)->first()?->updateImage([
+                    'alt_text' => Str::limit(trim((string) $alt), 150, ''),
+                    'sort_order' => (int) ($request->validated('order')[$imageId] ?? 0),
                 ]);
             }
             $this->storeImages($request, $destination);
         });
 
-        return back()->with('success', 'Destinasi berhasil diperbarui.');
+        return back()->with('success', __('Destinasi berhasil diperbarui.'));
     }
 
-    public function updateStatus(Request $request, Destination $destination)
+    public function updateStatus(DestinationStatusRequest $request, Destination $destination)
     {
-        $request->validate(['status' => ['required', Rule::in([Destination::STATUS_PUBLISHED, Destination::STATUS_DRAFT])]]);
-        $destination->updateStatus($request->status);
+        $destination->updateStatus($request->validated('status'));
 
-        return back()->with('success', "Status \"{$destination->name}\" diubah menjadi {$request->status}.");
+        return back()->with('success', __('Status ":name" diubah menjadi :status.', [
+            'name' => $destination->name,
+            'status' => __($destination->status === Destination::STATUS_PUBLISHED ? 'Published' : 'Draft'),
+        ]));
     }
 
     public function deleteDestination(Destination $destination)
     {
         if ($destination->itineraryItems()->exists()) {
-            return back()->with('error', 'Destinasi masih dipakai di itinerary wisatawan. Ubah status menjadi draft untuk menyembunyikannya.');
+            return back()->with('error', __('Destinasi masih dipakai di itinerary wisatawan. Ubah status menjadi draft untuk menyembunyikannya.'));
         }
         DB::transaction(function () use ($destination) {
             foreach ($destination->images as $image) {
@@ -158,7 +175,7 @@ class AdminController extends Controller
             $destination->delete();
         });
 
-        return back()->with('success', 'Destinasi berhasil dihapus.');
+        return back()->with('success', __('Destinasi berhasil dihapus.'));
     }
 
     public function deleteImage(DestinationImage $image)
@@ -166,7 +183,7 @@ class AdminController extends Controller
         $this->deleteImageFile($image);
         $image->delete();
 
-        return back()->with('success', 'Gambar dihapus.');
+        return back()->with('success', __('Gambar dihapus.'));
     }
 
     private function formData(Destination $destination): array
@@ -178,64 +195,30 @@ class AdminController extends Controller
         ];
     }
 
-    private function validateDestination(Request $request, ?Destination $destination = null): array
-    {
-        $request->merge(['slug' => Str::slug($request->input('slug') ?: $request->input('name'))]);
-
-        $v = $request->validate([
-            'category_id' => ['required', 'exists:categories,id'],
-            'name' => ['required', 'string', 'max:150'],
-            'slug' => ['required', 'string', 'max:150', Rule::unique('destinations', 'slug')->ignore($destination?->id)],
-            'description' => ['nullable', 'string'],
-            'address' => ['nullable', 'string', 'max:255'],
-            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
-            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
-            'price_min' => ['nullable', 'numeric', 'min:0'],
-            'price_max' => ['nullable', 'numeric', 'min:0', 'gte:price_min'],
-            'opening_hours' => ['nullable', 'string', 'max:100'],
-            'estimated_visit_minutes' => ['nullable', 'integer', 'min:5', 'max:600'],
-            'status' => ['required', Rule::in([Destination::STATUS_PUBLISHED, Destination::STATUS_DRAFT])],
-            'source_url' => ['nullable', 'url', 'max:255'],
-            'verified' => ['nullable', 'boolean'],
-            'facilities' => ['nullable', 'array'],
-            'facilities.*' => ['exists:facilities,id'],
-            'images' => ['nullable', 'array', 'max:8'],
-            'images.*' => ['image', 'max:3072'],
-            'image_urls' => ['nullable', 'string'],
-        ], [
-            'price_max.gte' => 'Harga maksimum harus lebih besar atau sama dengan harga minimum.',
-        ]);
-
-        $fields = collect($v)->only([
-            'category_id', 'name', 'slug', 'description', 'address', 'latitude', 'longitude', 'price_min',
-            'price_max', 'opening_hours', 'estimated_visit_minutes', 'status', 'source_url',
-        ])->all();
-
-        // KNF-07: tanggal verifikasi diisi saat admin menandai data terverifikasi.
-        $verified = $request->boolean('verified');
-        $fields['verified_at'] = $verified ? ($destination?->verified_at ?? now()) : null;
-
-        return ['fields' => $fields, 'facilities' => $v['facilities'] ?? []];
-    }
-
-    private function storeImages(Request $request, Destination $destination): void
+    private function storeImages(DestinationRequest $request, Destination $destination): void
     {
         $order = (int) $destination->images()->max('sort_order') + 1;
         foreach ((array) $request->file('images', []) as $file) {
-            $path = $file->store('destinations', 'public');
+            // Nama acak + jenis dari isi file + gambar dibuat ulang tanpa metadata (ImageSanitizer).
+            try {
+                $path = ImageSanitizer::store($file, 'destinations');
+            } catch (\InvalidArgumentException $e) {
+                throw ValidationException::withMessages(['images' => $e->getMessage()]);
+            }
             $destination->images()->create(['image_path' => 'storage/'.$path, 'alt_text' => Str::limit($destination->name, 150, ''), 'sort_order' => $order++]);
         }
-        foreach (preg_split('/\s+/', (string) $request->input('image_urls'), -1, PREG_SPLIT_NO_EMPTY) as $url) {
-            if (filter_var($url, FILTER_VALIDATE_URL) && strlen($url) <= 255) {
-                $destination->images()->create(['image_path' => $url, 'alt_text' => Str::limit($destination->name, 150, ''), 'sort_order' => $order++]);
-            }
+        // URL sudah divalidasi http/https di DestinationRequest.
+        foreach ($request->imageUrls() as $url) {
+            $destination->images()->create(['image_path' => $url, 'alt_text' => Str::limit($destination->name, 150, ''), 'sort_order' => $order++]);
         }
     }
 
     private function deleteImageFile(DestinationImage $image): void
     {
-        if (Str::startsWith($image->image_path, 'storage/')) {
-            Storage::disk('public')->delete(Str::after($image->image_path, 'storage/'));
+        // path_traversal: hanya file di dalam folder destinations/ yang boleh dihapus.
+        $relative = Str::after($image->image_path, 'storage/');
+        if (Str::startsWith($image->image_path, 'storage/destinations/') && ! str_contains($relative, '..') && ! str_contains($relative, "\0")) {
+            Storage::disk('public')->delete($relative);
         }
     }
 
@@ -245,46 +228,37 @@ class AdminController extends Controller
         return view('admin.categories', ['categories' => Category::withCount('destinations')->orderBy('id')->get()]);
     }
 
-    public function storeCategory(Request $request)
+    public function storeCategory(CategoryRequest $request)
     {
-        $request->merge(['slug' => Str::slug($request->input('slug') ?: $request->input('name'))]);
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'slug' => ['required', 'string', 'max:100', 'unique:categories,slug'],
-            'description' => ['nullable', 'string'],
-        ]);
-        Category::create($data);
+        Category::create($request->validated());
 
-        return back()->with('success', 'Kategori berhasil ditambahkan.');
+        return back()->with('success', __('Kategori berhasil ditambahkan.'));
     }
 
-    public function updateCategory(Request $request, Category $category)
+    public function updateCategory(CategoryRequest $request, Category $category)
     {
-        $request->merge(['slug' => Str::slug($request->input('slug') ?: $request->input('name'))]);
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'slug' => ['required', 'string', 'max:100', Rule::unique('categories', 'slug')->ignore($category->id)],
-            'description' => ['nullable', 'string'],
-        ]);
-        $category->updateDetails($data);
+        $category->updateDetails($request->validated());
 
-        return back()->with('success', 'Kategori berhasil diperbarui.');
+        return back()->with('success', __('Kategori berhasil diperbarui.'));
     }
 
     public function deleteCategory(Category $category)
     {
+        if ($category->isOfficial()) {
+            return back()->with('error', __('Kategori resmi ":name" tidak dapat dihapus.', ['name' => $category->name]));
+        }
         if ($category->destinations()->exists()) {
-            return back()->with('error', 'Kategori tidak dapat dihapus karena masih memiliki destinasi.');
+            return back()->with('error', __('Kategori tidak dapat dihapus karena masih memiliki destinasi.'));
         }
         $category->delete();
 
-        return back()->with('success', 'Kategori berhasil dihapus.');
+        return back()->with('success', __('Kategori berhasil dihapus.'));
     }
 
     // ========================================================= UC-14 Moderasi
-    public function reviews(Request $request)
+    public function reviews(AdminListRequest $request)
     {
-        $status = $request->input('status', Review::STATUS_PENDING);
+        $status = $request->validated('status') ?? Review::STATUS_PENDING;
         $query = Review::with(['user', 'destination'])->latest();
         if ($status !== 'semua') {
             $query->where('status', $status);
@@ -297,11 +271,11 @@ class AdminController extends Controller
         ]);
     }
 
-    public function moderateReview(Request $request, Review $review)
+    public function moderateReview(ModerateReviewRequest $request, Review $review)
     {
-        $request->validate(['status' => ['required', Rule::in([Review::STATUS_APPROVED, Review::STATUS_REJECTED])]]);
-        $review->updateReview($request->status);
+        $status = $request->validated('status');
+        $review->updateReview($status);
 
-        return back()->with('success', $request->status === Review::STATUS_APPROVED ? 'Review disetujui dan ditampilkan ke publik.' : 'Review ditolak dan disembunyikan dari publik.');
+        return back()->with('success', $status === Review::STATUS_APPROVED ? __('Review disetujui dan ditampilkan ke publik.') : __('Review ditolak dan disembunyikan dari publik.'));
     }
 }

@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 /* UI umum DeSanur: header ala AYANA, intro sinematik, reveal, toast, rail, menu. */
 
 export function showToast(message, type = 'success') {
@@ -109,8 +110,8 @@ function initVideo() {
     if (!video || !btn) return;
     video.play?.().catch(() => {});
     btn.addEventListener('click', () => {
-        if (video.paused) { video.play(); btn.innerHTML = '<svg class="icon"><use href="#i-pause"/></svg>'; btn.setAttribute('aria-label', 'Jeda video'); }
-        else { video.pause(); btn.innerHTML = '<svg class="icon"><use href="#i-play"/></svg>'; btn.setAttribute('aria-label', 'Putar video'); }
+        if (video.paused) { video.play(); btn.innerHTML = '<svg class="icon"><use href="#i-pause"/></svg>'; btn.setAttribute('aria-label', t('Jeda video')); }
+        else { video.pause(); btn.innerHTML = '<svg class="icon"><use href="#i-play"/></svg>'; btn.setAttribute('aria-label', t('Putar video')); }
     });
 }
 

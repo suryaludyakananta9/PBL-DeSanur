@@ -1,8 +1,9 @@
 import L from 'leaflet';
 import { addBaseLayer, pinIcon, esc } from './tiles.js';
+import { t, decimal } from './i18n.js';
 
 /* =============================================================================
-   Trip Planner — peta hasil itinerary (UC-08), UI/UX utama DeSanur.
+   Trip Planner: peta hasil itinerary (UC-08), UI/UX utama DeSanur.
    - Marker bernomor sesuai urutan kunjungan.
    - Garis lurus penghubung 1 → 2 → 3 … (sesuai SRS; bukan rute jalan).
    - Lokasi pengguna realtime (watchPosition) + garis putus-putus ke destinasi 1.
@@ -16,7 +17,7 @@ const haversine = (a, b) => {
     const x = Math.sin(dLat / 2) ** 2 + Math.cos((a[0] * Math.PI) / 180) * Math.cos((b[0] * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
     return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
 };
-const fmtKm = (km) => (km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1).replace('.', ',')} km`);
+const fmtKm = (km) => (km < 1 ? `${Math.round(km * 1000)} m` : `${decimal(km)} km`);
 
 export function initTripMap() {
     const el = document.getElementById('trip-map');
@@ -54,14 +55,14 @@ export function initTripMap() {
 
     const popupHtml = (s) => `
         <div class="ds-pop">
-            <img src="${esc(s.image)}" alt="" onerror="this.src='/images/karang.jpg'">
+            <img src="${esc(s.image)}" alt="" data-fallback>
             <div class="b">
-                <small>${s.seq}. ${esc(s.category)}</small>
+                <small>${Number(s.seq)}. ${esc(s.category)}</small>
                 <h4>${esc(s.name)}</h4>
-                <p>${esc(s.arrive)} – ${esc(s.depart)} · ${s.planned} menit · ${esc(s.price)}</p>
+                <p>${esc(s.arrive)} – ${esc(s.depart)} · ${esc(t(':count menit', { count: Number(s.planned) }))} · ${esc(s.price)}</p>
                 <div class="l">
-                    <a class="dark" href="${dirUrl(s)}" target="_blank" rel="noopener">Arahkan</a>
-                    <a href="${esc(s.url)}">Detail</a>
+                    <a class="dark" href="${dirUrl(s)}" target="_blank" rel="noopener noreferrer">${esc(t('Arahkan'))}</a>
+                    <a href="${esc(s.url)}">${esc(t('Detail'))}</a>
                 </div>
             </div>
         </div>`;
@@ -134,10 +135,10 @@ export function initTripMap() {
         const first = [stops[0].lat, stops[0].lng];
         userLine = L.polyline([user, first], { color: '#2f7de1', weight: 3.5, opacity: 0.95, dashArray: '2 10', lineCap: 'round', className: 'route-flow' }).addTo(map);
         const km = haversine(user, first);
-        const text = `Kamu → <b>1. ${esc(stops[0].name)}</b> · ${fmtKm(km)} garis lurus`;
+        const text = `${esc(t('Kamu'))} → <b>1. ${esc(stops[0].name)}</b> · ${esc(t(':distance garis lurus', { distance: fmtKm(km) }))}`;
         if (pillText) pillText.innerHTML = text;
-        if (liveLeg) liveLeg.textContent = `↓ ${fmtKm(km)} garis lurus dari lokasimu ke destinasi 1 (realtime)`;
-        if (originText) originText.textContent = 'Lokasi kamu saat ini (realtime)';
+        if (liveLeg) liveLeg.textContent = `↓ ${t(':distance garis lurus dari lokasimu ke destinasi 1 (realtime)', { distance: fmtKm(km) })}`;
+        if (originText) originText.textContent = t('Lokasi kamu saat ini (realtime)');
         pill?.classList.remove('off');
         if (gmapsBtn) gmapsBtn.href = fullRouteUrl();
         document.querySelectorAll('[data-dir-link]').forEach((a) => {
@@ -152,8 +153,8 @@ export function initTripMap() {
             userMarker = L.marker(user, {
                 icon: L.divIcon({ className: '', html: '<div class="ds-user-heading"></div><div class="ds-user"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }),
                 zIndexOffset: 2000,
-                title: 'Lokasi kamu',
-            }).addTo(map).bindTooltip('Lokasi kamu', { direction: 'top', offset: [0, -12] });
+                title: t('Lokasi kamu'),
+            }).addTo(map).bindTooltip(t('Lokasi kamu'), { direction: 'top', offset: [0, -12] });
             userAccuracy = L.circle(user, { radius: pos.coords.accuracy || 30, color: '#2f7de1', weight: 1, fillOpacity: 0.08 }).addTo(map);
         } else {
             userMarker.setLatLng(user);
@@ -167,10 +168,10 @@ export function initTripMap() {
     function onPositionError(err) {
         pill?.classList.add('off');
         const msg = err && err.code === 1
-            ? 'Izin lokasi ditolak — rute dimulai dari destinasi 1'
-            : 'Lokasi belum tersedia — rute dimulai dari destinasi 1';
+            ? t('Izin lokasi ditolak. Rute dimulai dari destinasi 1')
+            : t('Lokasi belum tersedia. Rute dimulai dari destinasi 1');
         if (pillText) pillText.textContent = msg;
-        if (originText) originText.textContent = 'Lokasi kamu tidak tersedia';
+        if (originText) originText.textContent = t('Lokasi kamu tidak tersedia');
         if (liveLeg) liveLeg.style.display = 'none';
         document.querySelector('[data-locate]')?.classList.remove('is-on');
     }
@@ -238,7 +239,7 @@ export function initTripMap() {
                 if (dir < 0) target.before(row); else target.after(row);
             }
             if (remove) {
-                if (rows().length <= 1) { window.alert('Itinerary minimal berisi 1 destinasi. Gunakan tombol Hapus untuk menghapus itinerary.'); return; }
+                if (rows().length <= 1) { window.alert(t('Itinerary minimal berisi 1 destinasi. Gunakan tombol Hapus untuk menghapus itinerary.')); return; }
                 row.remove();
             }
             renumber();
@@ -248,7 +249,7 @@ export function initTripMap() {
             rows().forEach((row, i) => {
                 const id = row.querySelector('[data-item-id]').value;
                 const dur = row.querySelector('[data-item-duration]').value;
-                editForm.insertAdjacentHTML('beforeend', `<input type="hidden" name="items[${i}][id]" value="${id}"><input type="hidden" name="items[${i}][planned_duration]" value="${dur}">`);
+                editForm.insertAdjacentHTML('beforeend', `<input type="hidden" name="items[${i}][id]" value="${Number(id)}"><input type="hidden" name="items[${i}][planned_duration]" value="${Number(dur)}">`);
             });
         });
     }

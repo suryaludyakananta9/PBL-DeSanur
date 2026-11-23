@@ -17,12 +17,19 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     public const ROLE_WISATAWAN = 'wisatawan';
+
     public const ROLE_ADMIN = 'admin';
 
     /** Kolom password sesuai SRS: password_hash */
     protected $authPasswordName = 'password_hash';
 
-    protected $fillable = ['name', 'email', 'password_hash', 'role'];
+    /**
+     * 'role' sengaja TIDAK fillable (mass_assignment): role tidak pernah bisa ikut terisi dari input form.
+     * Role diatur eksplisit lewat forceFill() di seeder / kode internal.
+     */
+    protected $fillable = ['name', 'email', 'password_hash'];
+
+    protected $attributes = ['role' => self::ROLE_WISATAWAN];
 
     protected $hidden = ['password_hash'];
 
@@ -59,7 +66,18 @@ class User extends Authenticatable
         return $this->update($data);
     }
 
-    public function favorites(): HasMany { return $this->hasMany(Favorite::class); }
-    public function itineraries(): HasMany { return $this->hasMany(Itinerary::class); }
-    public function reviews(): HasMany { return $this->hasMany(Review::class); }
+    public function favorites(): HasMany
+    {
+        return $this->hasMany(Favorite::class);
+    }
+
+    public function itineraries(): HasMany
+    {
+        return $this->hasMany(Itinerary::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
 }

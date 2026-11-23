@@ -1,5 +1,6 @@
 import L from 'leaflet';
 import { addBaseLayer, pinIcon, esc } from './tiles.js';
+import { t } from './i18n.js';
 
 /* Peta detail destinasi (UC-06) dan pemilih koordinat admin (UC-12). */
 export function initLeafletMaps() {
@@ -8,12 +9,13 @@ export function initLeafletMaps() {
         el.dataset.ready = '1';
         const lat = Number(el.dataset.lat);
         const lng = Number(el.dataset.lng);
+        el.classList.add('notranslate'); el.setAttribute('translate', 'no');
         const map = L.map(el, { scrollWheelZoom: false, zoomControl: false }).setView([lat, lng], 16);
         L.control.zoom({ position: 'bottomright' }).addTo(map);
         addBaseLayer(map);
         L.marker([lat, lng], { icon: pinIcon('<svg class="icon" style="width:18px;height:18px"><use href="#i-pin"/></svg>', true) })
             .addTo(map)
-            .bindPopup(`<div class="ds-pop"><img src="${esc(el.dataset.image)}" alt=""><div class="b"><small>Lokasi</small><h4>${esc(el.dataset.name)}</h4></div></div>`);
+            .bindPopup(`<div class="ds-pop"><img src="${esc(el.dataset.image)}" alt=""><div class="b"><small>${esc(t('Lokasi'))}</small><h4>${esc(el.dataset.name)}</h4></div></div>`);
     }
 
     const pick = document.getElementById('admin-pick-map');
@@ -23,6 +25,7 @@ export function initLeafletMaps() {
         const lngInput = document.querySelector('[data-lng-input]');
         const has = pick.dataset.lat && pick.dataset.lng;
         const start = has ? [Number(pick.dataset.lat), Number(pick.dataset.lng)] : [-8.6905, 115.261];
+        pick.classList.add('notranslate'); pick.setAttribute('translate', 'no');
         const map = L.map(pick).setView(start, has ? 16 : 14);
         addBaseLayer(map);
         let marker = has ? L.marker(start, { icon: pinIcon('', true) }).addTo(map) : null;

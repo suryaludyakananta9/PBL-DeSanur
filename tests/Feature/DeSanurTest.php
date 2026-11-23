@@ -106,10 +106,12 @@ class DeSanurTest extends TestCase
 
     public function test_kf09_simpan_itinerary_butuh_login_dan_judul(): void
     {
-        $this->post('/trip-planner/generate', ['duration' => '3jam', 'budget' => 150000])->assertRedirect(route('planner.result'));
-        $this->get('/trip-planner/simpan')->assertRedirect('/login');
+        // Pengunjung: Generate & simpan diarahkan ke Login.
+        $this->post('/trip-planner/generate', ['duration' => '3jam', 'budget' => 150000])->assertRedirect('/login');
+        $this->get('/trip-planner/hasil')->assertRedirect('/login');
 
         $user = User::where('email', 'wisatawan@desanur.id')->first();
+        $this->actingAs($user)->post('/trip-planner/generate', ['duration' => '3jam', 'budget' => 150000])->assertRedirect(route('planner.result'));
         $this->actingAs($user)->post('/itinerary-saya', ['title' => ''])->assertSessionHasErrors('title');
         $this->actingAs($user)->post('/itinerary-saya', ['title' => 'Uji Trip'])->assertRedirect();
         $this->assertDatabaseHas('itineraries', ['user_id' => $user->id, 'title' => 'Uji Trip', 'duration_minutes' => 180]);

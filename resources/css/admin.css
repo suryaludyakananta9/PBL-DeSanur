@@ -1,5 +1,5 @@
 /* =============================================================================
-   ADMIN DASHBOARD — area terpisah setelah login role admin (SRS 5.3.1 B)
+   ADMIN DASHBOARD: area terpisah setelah login role admin (SRS 5.3.1 B)
    ============================================================================= */
 .admin-body { background: #f3f0ea; }
 .admin-shell { min-height: 100vh; display: grid; grid-template-columns: 270px 1fr; }
@@ -23,7 +23,8 @@
 .stat-card { background: #fff; padding: 24px; border: 1px solid var(--line); display: grid; gap: 6px; position: relative; overflow: hidden; }
 .stat-card small { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 .stat-card strong { font-family: var(--serif); font-weight: 500; font-size: 48px; line-height: 1; }
-.stat-card span { font-size: 13px; color: var(--muted); }
+.stat-card span, .stat-card > a { font-size: 13px; color: var(--muted); }
+.stat-card > a:hover { color: var(--ink); }
 .stat-card.dark { background: var(--ink); color: #fff; border-color: var(--ink); }
 .stat-card.dark small, .stat-card.dark span { color: rgba(255, 255, 255, .65); }
 .stat-card .icon.bg { position: absolute; right: -10px; bottom: -14px; font-size: 96px; opacity: .07; }

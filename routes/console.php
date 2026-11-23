@@ -13,16 +13,21 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 /*
-| KNF-05 Reliability — mekanisme backup data transaksi pengguna
+| KNF-05 Reliability: mekanisme backup data transaksi pengguna
 | (favorit, review, itinerary + item). File JSON disimpan di storage/app/backups.
 | Jalankan manual: php artisan desanur:backup
+| Pulihkan: php artisan desanur:restore [nama-file.json]
+| Jadwal harian 02.00 hanya berjalan bila Laravel scheduler aktif
+| (php artisan schedule:work, atau cron / Task Scheduler yang memanggil schedule:run tiap menit).
 */
 Artisan::command('desanur:backup {--keep=14 : Jumlah file backup terbaru yang disimpan}', function () {
     $payload = [
         'generated_at' => now()->toIso8601String(),
-        'favorites' => Favorite::orderBy('id')->get()->toArray(),
-        'reviews' => Review::orderBy('id')->get()->toArray(),
-        'itineraries' => Itinerary::with('items')->orderBy('id')->get()->toArray(),
+        // Nilai mentah kolom database (tanpa atribut tambahan) agar bisa dipulihkan dengan desanur:restore.
+        'favorites' => Favorite::orderBy('id')->get()->map->getAttributes()->all(),
+        'reviews' => Review::orderBy('id')->get()->map->getAttributes()->all(),
+        'itineraries' => Itinerary::with('items')->orderBy('id')->get()
+            ->map(fn ($it) => $it->getAttributes() + ['items' => $it->items->map->getAttributes()->all()])->all(),
     ];
     $path = 'backups/desanur-'.now()->format('Ymd-His').'.json';
     Storage::disk('local')->put($path, json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));

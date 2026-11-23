@@ -4,12 +4,12 @@
 # ============================================================
 # OS          : Windows 10 / Windows 11
 # Framework   : Laravel 13
-# PHP         : 8.5
+# PHP         : 8.4 atau lebih baru
 # Composer    : Stable
 # Node.js     : LTS
 #
 # RUN:
-# powershell -ExecutionPolicy Bypass -File .\setup-desanur-automated.ps1
+# powershell -ExecutionPolicy Bypass -File .\setup-desanur.ps1
 #
 # ============================================================
 
@@ -21,8 +21,8 @@ $ErrorActionPreference = "Stop"
 
 $ProjectName = "DeSanur"
 
-$RequiredPhpVersion = [version]"8.5"
-$PhpPackage = "PHP.PHP.8.5"
+$RequiredPhpVersion = [version]"8.4"
+$PhpPackage = "PHP.PHP.8.4"
 $ComposerPackage = "Composer.Composer"
 $NodePackage = "OpenJS.NodeJS.LTS"
 
@@ -278,7 +278,7 @@ function Install-RequiredComponents {
 
     if ($null -eq $phpVersion -or $phpVersion -lt $RequiredPhpVersion) {
 
-        Write-Warn "PHP belum sesuai. Memasang PHP 8.5."
+        Write-Warn "PHP belum sesuai. Memasang PHP 8.4."
 
         Install-WingetPackage $PhpPackage
 
@@ -348,7 +348,7 @@ function Test-PhpEnvironment {
 
     if ($phpVersion -lt $RequiredPhpVersion) {
 
-        throw "Versi PHP aktif $phpVersion tidak sesuai. DeSanur membutuhkan PHP 8.5."
+        throw "Versi PHP aktif $phpVersion tidak sesuai. DeSanur membutuhkan PHP 8.4 atau lebih baru."
 
     }
 
@@ -508,6 +508,29 @@ function Setup-Environment {
 
     }
 
+    # Link public/storage agar gambar unggahan Admin tampil. Aman diulang.
+    if (-not (Test-Path ".\public\storage")) {
+
+        php artisan storage:link
+
+        if ($LASTEXITCODE -ne 0) {
+
+            Write-Warn "storage:link gagal. Jalankan manual: php artisan storage:link"
+
+        }
+        else {
+
+            Write-OK "Link public/storage berhasil dibuat."
+
+        }
+
+    }
+    else {
+
+        Write-OK "Link public/storage sudah tersedia."
+
+    }
+
     Write-OK "Konfigurasi Laravel siap."
 }
 
@@ -533,6 +556,10 @@ function Show-DatabaseInformation {
     Write-Warn "Pastikan MySQL/MariaDB sudah berjalan."
     Write-Warn "Pastikan database desanur sudah dibuat."
     Write-Warn "Installer tidak mengubah database atau menjalankan migration otomatis."
+    Write-Host ""
+    Write-Host "Setelah database siap, isi tabel dan data awal dengan:"
+    Write-Host "php artisan migrate:fresh --seed" -ForegroundColor Cyan
+    Write-Warn "migrate:fresh MENGHAPUS semua tabel di database yang ada di .env. Pastikan DB_PORT dan DB_DATABASE benar."
 }
 
 # ------------------------------------------------------------
@@ -550,10 +577,10 @@ try {
 ============================================================
 
   Laravel       : 13
-  PHP           : 8.5
+  PHP           : 8.4+
   Composer      : Stable
   Node.js       : LTS
-  Frontend      : Vue + Livewire + Tailwind CSS
+  Frontend      : Livewire + Tailwind CSS + Vite
   Map           : Leaflet + OpenStreetMap
 
 ============================================================
@@ -620,6 +647,7 @@ try {
     Write-Host ""
     Write-Host "Terminal 1: php artisan serve" -ForegroundColor Cyan
     Write-Host "Terminal 2: npm run dev" -ForegroundColor Cyan
+    Write-Host "Opsional  : php artisan schedule:work (backup harian 02.00, KNF-05)" -ForegroundColor Cyan
 
     Write-Host ""
     Write-Host "URL: http://127.0.0.1:8000" -ForegroundColor Green

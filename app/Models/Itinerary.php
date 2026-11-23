@@ -13,24 +13,42 @@ class Itinerary extends Model
 
     protected $casts = ['duration_minutes' => 'integer'];
 
-    public function user(): BelongsTo { return $this->belongsTo(User::class); }
-    public function items(): HasMany { return $this->hasMany(ItineraryItem::class)->orderBy('sequence'); }
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(ItineraryItem::class)->orderBy('sequence');
+    }
 
     /** Operasi Class Diagram: createItinerary() */
     public static function createItinerary(User $user, string $title, int $durationMinutes): self
     {
+        // UT-14: judul kosong ditolak.
+        if (trim($title) === '') {
+            throw new \InvalidArgumentException(__('Judul itinerary wajib diisi.'));
+        }
+
         return $user->itineraries()->create(['title' => $title, 'duration_minutes' => $durationMinutes]);
     }
 
     /** Operasi Class Diagram: updateTitle() */
     public function updateTitle(string $title): bool
     {
+        if (trim($title) === '') {
+            return false;
+        }
+
         return $this->update(['title' => $title]);
     }
 
     public function getDurationLabelAttribute(): string
     {
-        return config('desanur.durations.'.$this->duration_key.'.label', $this->duration_minutes.' menit');
+        $label = config('desanur.durations.'.$this->duration_key.'.label');
+
+        return $label ? __($label) : __(':count menit', ['count' => $this->duration_minutes]);
     }
 
     public function getDurationKeyAttribute(): ?string

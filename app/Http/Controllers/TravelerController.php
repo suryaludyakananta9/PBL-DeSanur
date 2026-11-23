@@ -2,14 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Traveler\StoreItineraryRequest;
+use App\Http\Requests\Traveler\StoreReviewRequest;
+use App\Http\Requests\Traveler\UpdateItineraryRequest;
+use App\Http\Requests\Traveler\UpdateProfileRequest;
 use App\Models\Destination;
 use App\Models\Favorite;
 use App\Models\Itinerary;
 use App\Models\Review;
 use App\Services\ItineraryService;
-use Illuminate\Http\Request;
+use App\Support\ItineraryBadge;
+use App\Support\Security\SecurityLog;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Gate;
 
 /** Fitur Wisatawan: UC-09, UC-10, UC-11 dan Profil. */
 class TravelerController extends Controller
@@ -31,56 +37,95 @@ class TravelerController extends Controller
     {
         $userId = auth()->id();
         $exists = Favorite::where('user_id', $userId)->where('destination_id', $destination->id)->exists();
+        // Destinasi draft tidak dapat ditambahkan (tetapi masih dapat dihapus dari favorit).
+        abort_if(! $exists && $destination->status !== Destination::STATUS_PUBLISHED, 404);
         DB::transaction(fn () => $exists
             ? Favorite::removeFavorite($userId, $destination->id)
             : Favorite::addFavorite($userId, $destination->id));
 
-        return back()->with('success', $exists ? 'Destinasi dihapus dari favorit.' : 'Destinasi ditambahkan ke favorit.');
+        return back()->with('success', $exists ? __('Destinasi dihapus dari favorit.') : __('Destinasi ditambahkan ke favorit.'));
     }
 
     // ------------------------------------------------------------- UC-11 Review
-    public function storeReview(Request $request, Destination $destination)
+    public function storeReview(StoreReviewRequest $request, Destination $destination)
     {
-        $data = $request->validate([
-            'rating' => ['required', 'integer', 'between:1,5'],
-            'comment' => ['required', 'string', 'min:5', 'max:1000'],
-        ], [
-            'rating.required' => 'Rating wajib dipilih.',
-            'comment.required' => 'Komentar wajib diisi.',
-        ]);
+        // Review hanya untuk destinasi yang sudah dipublikasikan.
+        abort_unless($destination->status === Destination::STATUS_PUBLISHED, 404);
+        $data = $request->validated();
 
-        DB::transaction(fn () => Review::createReview(auth()->id(), $destination->id, (int) $data['rating'], $data['comment']));
+        // Satu wisatawan hanya dapat memiliki satu review pending per destinasi (mencegah spam).
+        // Kunci atomik mencegah dua kiriman bersamaan lolos pemeriksaan (race_conditions).
+        $lock = Cache::lock('review:'.auth()->id().':'.$destination->id, 10);
+        if (! $lock->get()) {
+            return redirect()->to(route('destination.detail', $destination->slug).'#ulasan')
+                ->withErrors(['comment' => __('Review sedang diproses. Tunggu sebentar.')])->withInput();
+        }
+        try {
+            $hasPending = Review::where('user_id', auth()->id())->where('destination_id', $destination->id)
+                ->where('status', Review::STATUS_PENDING)->exists();
+            if ($hasPending) {
+                return redirect()->to(route('destination.detail', $destination->slug).'#ulasan')
+                    ->withErrors(['comment' => __('Kamu masih punya review yang menunggu moderasi Admin untuk destinasi ini.')])
+                    ->withInput();
+            }
+
+            DB::transaction(fn () => Review::createReview(auth()->id(), $destination->id, (int) $data['rating'], $data['comment']));
+        } finally {
+            $lock->release();
+        }
 
         return redirect()->to(route('destination.detail', $destination->slug).'#ulasan')
-            ->with('success', 'Review terkirim dan berstatus pending sampai dimoderasi Admin.');
+            ->with('success', __('Review terkirim dan berstatus pending sampai dimoderasi Admin.'));
     }
 
     // ---------------------------------------------------------- UC-09 Itinerary
     public function itineraries()
     {
-        $itineraries = auth()->user()->itineraries()
+        $user = auth()->user();
+        $itineraries = $user->itineraries()
             ->with(['items.destination.images', 'items.destination.category'])
             ->latest()->get();
 
-        return view('pages.itineraries', compact('itineraries'));
+        // Itinerary yang tersimpan sejak kunjungan terakhir ditandai "Baru", lalu notifikasi di avatar dihapus.
+        $seenBefore = ItineraryBadge::seenAt($user);
+        ItineraryBadge::markSeen($user);
+
+        return view('pages.itineraries', compact('itineraries', 'seenBefore'));
     }
 
-    public function storeItinerary(Request $request)
+    public function storeItinerary(StoreItineraryRequest $request)
     {
-        $data = $request->validate(['title' => ['required', 'string', 'max:150']], ['title.required' => 'Judul itinerary wajib diisi.']);
+        $data = $request->validated();
         $draft = session(TripPlannerController::DRAFT);
         if (! $draft || empty($draft['items'])) {
-            return redirect()->route('planner.index')->with('planner_error', 'Draft itinerary tidak ditemukan. Susun ulang trip kamu.');
+            return redirect()->route('planner.index')->with('planner_error', __('Draft itinerary tidak ditemukan. Susun ulang trip kamu.'));
         }
 
-        $itinerary = $this->planner->save($request->user(), $data['title'], $draft);
+        // Pastikan semua destinasi di draft masih published sebelum disimpan.
+        $ids = collect($draft['items'])->pluck('id')->map(fn ($id) => (int) $id)->unique();
+        if (Destination::published()->whereIn('id', $ids)->count() !== $ids->count()) {
+            return redirect()->route('planner.index')->with('planner_error', __('Ada destinasi di draft yang sudah tidak tersedia. Susun ulang trip kamu.'));
+        }
 
-        return redirect()->route('traveler.itinerary.show', $itinerary)->with('success', 'Itinerary berhasil disimpan.');
+        // Klik ganda / kiriman bersamaan tidak membuat itinerary ganda (race_conditions).
+        $lock = Cache::lock('itinerary-save:'.$request->user()->id, 10);
+        if (! $lock->get()) {
+            return redirect()->route('planner.result')->with('error', __('Itinerary sedang disimpan. Tunggu sebentar.'));
+        }
+        try {
+            $itinerary = $this->planner->save($request->user(), $data['title'], $draft);
+            // Draft dipakai sekali: kiriman ulang form yang sama tidak menyimpan duplikat.
+            session()->forget(TripPlannerController::DRAFT);
+        } finally {
+            $lock->release();
+        }
+
+        return redirect()->route('traveler.itinerary.show', $itinerary)->with('success', __('Itinerary berhasil disimpan.'));
     }
 
     public function showItinerary(Itinerary $itinerary)
     {
-        $this->authorizeOwner($itinerary);
+        Gate::authorize('view', $itinerary);
         $itinerary->load('items.destination');
 
         return view('pages.planner-result', [
@@ -91,15 +136,10 @@ class TravelerController extends Controller
         ]);
     }
 
-    public function updateItinerary(Request $request, Itinerary $itinerary)
+    public function updateItinerary(UpdateItineraryRequest $request, Itinerary $itinerary)
     {
-        $this->authorizeOwner($itinerary);
-        $data = $request->validate([
-            'title' => ['required', 'string', 'max:150'],
-            'items' => ['nullable', 'array'],
-            'items.*.id' => ['required', 'integer', Rule::exists('destinations', 'id')],
-            'items.*.planned_duration' => ['required', 'integer', 'min:15', 'max:600'],
-        ], ['title.required' => 'Judul itinerary wajib diisi.']);
+        // Kepemilikan dicek di UpdateItineraryRequest::authorize() (ItineraryPolicy).
+        $data = $request->validated();
 
         DB::transaction(function () use ($itinerary, $data) {
             $itinerary->updateTitle($data['title']);
@@ -108,21 +148,15 @@ class TravelerController extends Controller
             }
         });
 
-        return back()->with('success', 'Itinerary berhasil diperbarui.');
+        return back()->with('success', __('Itinerary berhasil diperbarui.'));
     }
 
     public function deleteItinerary(Itinerary $itinerary)
     {
-        $this->authorizeOwner($itinerary);
-        $itinerary->delete();
+        Gate::authorize('delete', $itinerary);
+        DB::transaction(fn () => $itinerary->delete());
 
-        return redirect()->route('traveler.itineraries')->with('success', 'Itinerary berhasil dihapus.');
-    }
-
-    /** Hanya pemilik itinerary yang dapat melihat dan mengelola datanya (UC-09). */
-    private function authorizeOwner(Itinerary $itinerary): void
-    {
-        abort_unless($itinerary->user_id === auth()->id(), 403);
+        return redirect()->route('traveler.itineraries')->with('success', __('Itinerary berhasil dihapus.'));
     }
 
     // ------------------------------------------------------------------ Profil
@@ -133,15 +167,11 @@ class TravelerController extends Controller
         return view('pages.profile', compact('user'));
     }
 
-    public function updateProfile(Request $request)
+    public function updateProfile(UpdateProfileRequest $request)
     {
         $user = $request->user();
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user->id)],
-            'current_password' => ['nullable', 'required_with:password', 'current_password'],
-            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
-        ], ['current_password.current_password' => 'Password saat ini salah.']);
+        $data = $request->validated();
+        $oldEmail = $user->email;
 
         $payload = ['name' => $data['name'], 'email' => $data['email']];
         if (! empty($data['password'])) {
@@ -149,6 +179,19 @@ class TravelerController extends Controller
         }
         $user->updateProfile($payload);
 
-        return back()->with('success', 'Profil berhasil diperbarui.');
+        // Password / email diganti: sesi lain milik akun ini (perangkat lain) diakhiri,
+        // dan sesi saat ini mendapat ID baru (authentication: session fixation & pembajakan sesi).
+        if (! empty($data['password']) || $data['email'] !== $oldEmail) {
+            if (config('session.driver') === 'database') {
+                DB::table(config('session.table', 'sessions'))
+                    ->where('user_id', $user->id)
+                    ->where('id', '!=', $request->session()->getId())
+                    ->delete();
+            }
+            $request->session()->regenerate(true);
+            SecurityLog::event('credentials_changed', ['password_changed' => ! empty($data['password']), 'email_changed' => $data['email'] !== $oldEmail], 'info', $request);
+        }
+
+        return back()->with('success', __('Profil berhasil diperbarui.'));
     }
 }

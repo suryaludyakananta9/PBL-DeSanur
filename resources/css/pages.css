@@ -1,5 +1,5 @@
 /* =============================================================================
-   HOME — Intro sinematik (mengacu video referensi): layar gelap → bingkai
+   HOME: Intro sinematik (mengacu video referensi): layar gelap → bingkai
    gambar membesar menjadi layar penuh → header muncul → judul tampil per baris.
    ============================================================================= */
 .home-hero { position: relative; height: 100svh; min-height: 640px; color: #fff; overflow: hidden; background: #050807; isolation: isolate; }
@@ -148,7 +148,7 @@ html.intro-play .home-hero .hero-side { transform: translateY(18px); }
 .review .who { display: flex; align-items: center; gap: 12px; }
 .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--sea); color: #fff; display: grid; place-items: center; font-family: var(--serif); font-size: 20px; flex: none; }
 .review p { margin: 0; font-family: var(--serif); font-size: 21px; line-height: 1.6; }
-.review-form { background: #fff; padding: 34px; border: 1px solid var(--line); display: grid; gap: 22px; position: sticky; top: 24px; }
+.review-form { background: #fff; padding: 34px; border: 1px solid var(--line); display: grid; gap: 22px; position: sticky; top: 104px; }
 .rating-input { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 6px; }
 .rating-input input { position: absolute; opacity: 0; }
 .rating-input label { font-size: 34px; color: var(--stone); cursor: pointer; transition: color .2s, transform .2s; line-height: 1; }
@@ -187,7 +187,7 @@ html.intro-play .home-hero .hero-side { transform: translateY(18px); }
 .rules-note { font-size: 14px; color: var(--muted); border-left: 2px solid var(--brass); padding-left: 16px; }
 
 /* =============================================================================
-   TRIP PLANNER — formulir & pemilihan destinasi
+   TRIP PLANNER: formulir & pemilihan destinasi
    ============================================================================= */
 .planner-shell { display: grid; grid-template-columns: 440px 1fr; gap: clamp(28px, 4vw, 60px); align-items: start; }
 .planner-panel { position: sticky; top: 100px; background: var(--ink); color: #fff; padding: 34px; display: grid; gap: 28px; }
@@ -212,9 +212,14 @@ html.intro-play .home-hero .hero-side { transform: translateY(18px); }
 .capacity-top strong { font-family: var(--serif); font-weight: 400; font-size: 34px; line-height: 1; }
 .capacity-bar { height: 6px; background: rgba(255, 255, 255, .14); overflow: hidden; position: relative; }
 .capacity-bar span { position: absolute; inset: 0 auto 0 0; background: var(--brass-2); transition: width .6s var(--ease), background .3s; }
-.capacity.over .capacity-bar span { background: #e0705f; }
+.capacity-bar.is-over span { background: #e0705f; }
+.capacity-cost { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 10px; flex-wrap: wrap; margin-top: 6px; }
+.capacity-cost strong { font-family: var(--serif); font-weight: 400; font-size: 24px; line-height: 1; }
 .capacity.over .capacity-msg { color: #f2a497; }
-.capacity-msg { font-size: 13px; opacity: .85; }
+.capacity strong.is-over { color: #f2a497; }
+.planner-panel .input.is-over { border-color: #e0705f; color: #f2a497; }
+.capacity-msg { font-size: 13px; opacity: .85; display: grid; gap: 4px; }
+.capacity-msg p { margin: 0; }
 .picked-list { display: grid; gap: 8px; }
 .picked-list .row { display: grid; grid-template-columns: 26px 44px 1fr auto; gap: 12px; align-items: center; font-size: 14px; }
 .picked-list .row b { width: 26px; height: 26px; border-radius: 50%; background: var(--brass); display: grid; place-items: center; font-weight: 500; font-size: 12px; }
@@ -243,7 +248,7 @@ html.intro-play .home-hero .hero-side { transform: translateY(18px); }
 .pick-tile[hidden] { display: none; }
 
 /* =============================================================================
-   TRIP PLANNER — HASIL: pengalaman peta layar penuh (UI/UX utama)
+   TRIP PLANNER: HASIL: pengalaman peta layar penuh (UI/UX utama)
    ============================================================================= */
 .trip-page { position: relative; height: 100svh; min-height: 620px; overflow: hidden; background: #dfe6e3; }
 .trip-map { position: absolute; inset: 0; z-index: 1; }
@@ -278,6 +283,13 @@ html.intro-play .home-hero .hero-side { transform: translateY(18px); }
 .stop .tools { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 .stop .tools a, .stop .tools button { height: 30px; padding: 0 10px; font-size: 12px; border: 1px solid var(--line); background: #fff; display: inline-flex; align-items: center; gap: 6px; border-radius: 2px; }
 .stop .tools button:hover, .stop .tools a:hover { border-color: var(--ink); }
+.stop.is-gone img { filter: grayscale(1); opacity: .55; }
+.stop.is-gone h3 { color: var(--muted); }
+.stop-gone { display: inline-block; margin: 2px 0 4px; padding: 2px 9px; border-radius: 999px; border: 1px solid #e7b4aa; background: #fbeeeb; color: #a8423a; font-size: 11px; font-weight: 500; letter-spacing: .04em; white-space: nowrap; }
+.stop-gone-note { margin-top: 14px; padding: 10px 12px; border-left: 3px solid #d9534a; background: #fbeeeb; color: #8e3a33; font-size: 13px; }
+.stop-side { display: grid; gap: 6px; justify-items: center; }
+.stop-side button { width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border: 1px solid var(--line); background: #fff; border-radius: 50%; font-size: 12px; }
+.stop-side button:hover { border-color: var(--ink); }
 .trip-actions { padding: 18px 28px 22px; border-top: 1px solid var(--line); display: grid; gap: 10px; background: rgba(250, 247, 241, .98); }
 .trip-actions .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .gmaps-btn { background: #fff; border: 1px solid var(--line); color: var(--ink); height: 52px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; font-weight: 500; transition: all .3s; }
@@ -340,8 +352,10 @@ html.intro-play .home-hero .hero-side { transform: translateY(18px); }
 .itin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 28px; }
 .itin-card { background: #fff; border: 1px solid var(--line); display: grid; grid-template-rows: 200px auto; transition: transform .5s var(--ease), box-shadow .5s; }
 .itin-card:hover { transform: translateY(-4px); box-shadow: 0 24px 50px rgba(10, 20, 18, .1); }
-.itin-card .strip { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; overflow: hidden; }
+.itin-card .strip { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; overflow: hidden; }
 .itin-card .strip img { width: 100%; height: 100%; object-fit: cover; }
+.itin-new { position: absolute; top: 14px; left: 14px; z-index: 1; padding: 5px 11px; border-radius: 999px; background: #d9534a; color: #fff; font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; box-shadow: 0 8px 20px -8px rgba(0, 0, 0, .5); }
+.itin-card.is-new { border-color: rgba(217, 83, 74, .45); box-shadow: 0 0 0 1px rgba(217, 83, 74, .25); }
 .itin-card .body { padding: 26px; display: grid; gap: 14px; }
 .itin-card h3 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: 30px; line-height: 1.05; }
 .itin-card ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; counter-reset: s; font-size: 15px; }
@@ -438,3 +452,24 @@ html.intro-play .home-hero .hero-side { transform: translateY(18px); }
 .auth-card { background: rgba(250, 247, 241, .97); color: var(--ink); padding: clamp(28px, 4vw, 48px); display: grid; gap: 24px; box-shadow: 0 40px 90px rgba(0, 0, 0, .3); }
 .auth-card h2 { margin: 0; }
 @media (max-width: 900px) { .auth-page { grid-template-columns: 1fr; } .auth-copy { display: none; } }
+
+/* ---------- Kuota Pengunjung (belum login) ---------- */
+.guest-quota { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-left: 3px solid var(--brass); background: var(--sand); font-size: 14px; line-height: 1.55; }
+.guest-quota p { margin: 0; color: var(--muted); }
+.guest-quota p strong { color: var(--ink); font-weight: 500; }
+.guest-quota a:not(.btn) { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.guest-quota-title { font-family: var(--serif); font-weight: 400; font-size: 22px; line-height: 1.2; }
+.guest-quota-meter { display: flex; gap: 6px; }
+.guest-quota-meter span { flex: 1; height: 3px; border-radius: 2px; background: var(--line); }
+.guest-quota-meter span.on { background: var(--brass); }
+.guest-quota-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.guest-quota.is-empty { border-left-color: #b23a2e; }
+.guest-quota.is-dark { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .18); border-left-color: var(--brass); }
+.guest-quota.is-dark p { color: rgba(255, 255, 255, .72); }
+.guest-quota.is-dark p strong { color: #fff; }
+.guest-quota.is-dark .guest-quota-meter span { background: rgba(255, 255, 255, .18); }
+.guest-quota.is-dark .guest-quota-meter span.on { background: var(--brass); }
+.guest-quota.is-dark.is-empty { border-left-color: #e08a7e; }
+
+/* Hasil rekomendasi: saat form dikirim, halaman melompat ke daftar hasil (penting di HP karena form panjang). */
+.reco-results { scroll-margin-top: 100px; outline: none; }

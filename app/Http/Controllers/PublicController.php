@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Public\RecommendationRequest;
 use App\Models\Category;
 use App\Models\Destination;
+use App\Services\GuestQuota;
 use App\Services\RecommendationService;
 use Illuminate\Http\Request;
 
@@ -63,22 +65,24 @@ class PublicController extends Controller
     }
 
     /** UC-07 Rekomendasi Rule-Based. */
-    public function recommendation(Request $request, RecommendationService $service)
+    public function recommendation(Request $request, RecommendationService $service, GuestQuota $quota)
     {
         $submitted = $request->has('budget');
         $results = collect();
+        $gated = false;
 
         if ($submitted) {
-            $criteria = $request->validate([
-                'budget' => ['required', 'numeric', 'min:0'],
-                'duration' => ['nullable', 'in:'.implode(',', array_keys(config('desanur.durations')))],
-                'zone' => ['nullable', 'in:'.implode(',', array_keys(config('desanur.zones')))],
-                'interests' => ['nullable', 'array'],
-                'interests.*' => ['in:'.implode(',', array_keys(config('desanur.interests')))],
-            ], [
-                'budget.required' => 'Budget wajib diisi — kriteria budget bersifat wajib.',
-            ]);
-            $results = $service->recommend($criteria);
+            // Validasi kriteria di server (RecommendationRequest): budget wajib (UT-04, ST-15).
+            $criteria = app(RecommendationRequest::class)->validated();
+
+            // Pengunjung (belum login): jumlah pencarian rekomendasi dibatasi per hari.
+            if ($quota->exhausted('recommendation')) {
+                $gated = true;
+                $quota->rememberReturnTo($request->fullUrl());
+            } else {
+                $results = $service->recommend($criteria);
+                $quota->hit('recommendation');
+            }
         }
 
         return view('pages.recommendation', [
@@ -87,6 +91,8 @@ class PublicController extends Controller
             'interests' => $service->interestOptions(),
             'zones' => config('desanur.zones'),
             'durations' => $service->durationOptions(),
+            'gated' => $gated,
+            'guestQuota' => $quota->summary('recommendation'),
         ]);
     }
 }
