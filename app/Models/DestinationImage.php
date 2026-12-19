@@ -69,7 +69,11 @@ class DestinationImage extends Model
             }
             $text = $info['author'].' · '.$info['license'].' · Wikimedia Commons';
 
-            return $info['lokasi'] ? __('Foto: :credit', ['credit' => $text]) : __('Foto ilustrasi: :credit', ['credit' => $text]);
+            return match ($info['lokasi']) {
+                true => __('Foto: :credit', ['credit' => $text]),
+                'kawasan' => __('Foto kawasan Sanur: :credit', ['credit' => $text]),
+                default => __('Foto ilustrasi: :credit', ['credit' => $text]),
+            };
         }
 
         return null;

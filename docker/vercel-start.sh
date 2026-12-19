@@ -8,4 +8,5 @@ php artisan config:cache
 php artisan route:cache
 php artisan migrate --force --no-interaction || echo "migrate gagal, cek DB_* di Vercel"
 php artisan db:seed --force --no-interaction || true
+php artisan desanur:foto-lokal || true
 exec frankenphp run --config /etc/frankenphp/Caddyfile

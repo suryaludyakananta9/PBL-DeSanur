@@ -138,6 +138,9 @@ html.intro-play .home-hero .hero-side { transform: translateY(18px); }
 .gallery figure:hover img { transform: scale(1.04); }
 .gallery figcaption { position: absolute; left: 14px; bottom: 12px; color: #fff; font-size: 12px; letter-spacing: .1em; text-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
 .gallery.single { grid-template-columns: 1fr; grid-auto-rows: 520px; }
+.gallery.duo { grid-template-columns: 1fr 1fr; grid-auto-rows: 440px; }
+.gallery.duo figure:first-child { grid-row: auto; }
+.gallery figure:nth-child(4) { grid-column: 1 / -1; }
 .gallery figcaption small { display: block; margin-top: 4px; font-size: 10px; letter-spacing: .04em; opacity: .82; }
 .page-hero .photo-credit { position: absolute; right: 18px; bottom: 14px; z-index: 2; color: rgba(255, 255, 255, .78); font-size: 11px; letter-spacing: .04em; text-shadow: 0 1px 6px rgba(0, 0, 0, .55); }
 .gallery.single figure:first-child { grid-row: auto; }

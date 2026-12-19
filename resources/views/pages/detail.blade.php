@@ -87,8 +87,8 @@
 @if ($d->images->isNotEmpty())
 <section class="section" style="padding-bottom:0">
     <div class="wrap">
-        <div @class(['gallery', 'single' => $d->images->count() === 1])>
-            @foreach ($d->images->take(3) as $image)
+        <div @class(['gallery', 'single' => $d->images->count() === 1, 'duo' => $d->images->count() === 2])>
+            @foreach ($d->images->take(4) as $image)
                 <figure class="reveal"><img src="{{ $image->url }}" alt="{{ $image->display_alt }}" loading="lazy" data-fallback><figcaption>{{ $image->display_alt }}@if ($image->credit)<small>{{ $image->credit }}</small>@endif</figcaption></figure>
             @endforeach
         </div>
