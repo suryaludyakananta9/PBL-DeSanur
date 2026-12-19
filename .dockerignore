@@ -1,10 +1,12 @@
 .git
 .env
+.env.*
 node_modules
 vendor
 public/build
 public/hot
 public/media
+public/storage
 storage/logs/*
 storage/framework/cache/*
 storage/framework/sessions/*

@@ -57,7 +57,7 @@ class RecommendationService
                 $q->orWhereIn('category_id', $categoryIds);
             }
             foreach ($keywords as $word) {
-                $q->orWhere('name', 'like', '%'.$word.'%')->orWhere('description', 'like', '%'.$word.'%');
+                $q->orWhere('name', \App\Support\Like::operator(), '%'.$word.'%')->orWhere('description', \App\Support\Like::operator(), '%'.$word.'%');
             }
         });
     }

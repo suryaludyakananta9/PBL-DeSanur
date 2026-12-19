@@ -168,17 +168,20 @@ composer security                                 # composer audit + security-ch
 | Activity & Sequence Diagram (draw.io, SRS 4.4–4.5) | https://drive.google.com/file/d/10i27ntg40_1It_TjserTZ5fbXED7iwC5/view?usp=sharing |
 | Wireframe & Prototype (Figma, SRS 5.3) | https://www.figma.com/design/DlZjuYz5ePElzblEQJZ6aF/Wireframe-Prototype-DeSanur |
 
-## Hosting (demo publik)
+## Hosting (demo publik): Vercel + Supabase
 
-Repo ini siap dideploy ke **Render** (paket gratis, tanpa kartu kredit) memakai `Dockerfile` + `render.yaml`:
+Aplikasi berjalan di **Vercel Container Runtime** (paket Hobby gratis) memakai `Dockerfile.vercel`,
+dengan database **Supabase (PostgreSQL)**. Semua tes juga lulus di PostgreSQL.
 
-1. Render → **New + → Blueprint** → pilih repo ini → **Apply**.
-2. Isi `DESANUR_ADMIN_PASSWORD` (password akun `admin@desanur.id`) saat diminta.
-3. Setelah status *Live*, buka `https://<nama-service>.onrender.com`.
+1. Supabase → New project (region Singapore) → **Connect** → salin *Session pooler* (host, port 5432, user `postgres.<ref>`, password).
+2. Vercel → Add New → Project → import repo ini (Framework: *Container*, terbaca dari `vercel.json`).
+3. Environment Variables: `APP_KEY` (dari `php artisan key:generate --show`), `APP_URL` (alamat vercel.app),
+   `DB_HOST`, `DB_PORT=5432`, `DB_DATABASE=postgres`, `DB_USERNAME`, `DB_PASSWORD`, `DESANUR_ADMIN_PASSWORD`.
+4. Deploy. Saat instance pertama menyala, `docker/vercel-start.sh` menjalankan migrate + seeder ke Supabase.
 
-Catatan paket gratis: layanan tidur setelah 15 menit tanpa kunjungan (bangun ±1 menit), dan database SQLite
-dibuat ulang + diisi seeder setiap kontainer menyala, jadi akun/ulasan buatan pengunjung tidak permanen.
-Pratinjau tautan (WhatsApp/LinkedIn) memakai Open Graph di `layouts/app.blade.php` dan gambar `public/images/og-desanur.jpg`.
+Catatan: disk di Vercel tidak permanen. Foto destinasi yang diunggah lewat form Admin bisa hilang; unggah foto ke
+bucket publik Supabase Storage lalu tempel URL-nya di kolom URL gambar pada form Admin.
+Pratinjau tautan (WhatsApp/LinkedIn) memakai Open Graph di `layouts/app.blade.php` dan `public/images/og-desanur.jpg`.
 
 ## Sumber foto destinasi
 
