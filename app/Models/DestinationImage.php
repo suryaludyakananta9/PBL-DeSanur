@@ -50,6 +50,31 @@ class DestinationImage extends Model
         return $alt;
     }
 
+    /**
+     * Keterangan sumber foto (KNF-07 + syarat lisensi CC BY / CC BY-SA):
+     * - Wikimedia Commons: nama fotografer & lisensi; "Foto ilustrasi" bila lokasinya tidak dipastikan.
+     * - Pexels: selalu "Foto ilustrasi" karena bukan foto tempat tersebut.
+     * - Unggahan Admin / tim: tanpa keterangan (foto milik sendiri).
+     */
+    public function getCreditAttribute(): ?string
+    {
+        $path = (string) $this->image_path;
+        if (str_contains($path, 'images.pexels.com')) {
+            return __('Foto ilustrasi · Pexels');
+        }
+        if (preg_match('~commons\.wikimedia\.org/wiki/Special:FilePath/([^?]+)~', $path, $m)) {
+            $info = (config('desanur.image_credits') ?? [])[rawurldecode($m[1])] ?? null;
+            if (! $info) {
+                return __('Foto ilustrasi · Wikimedia Commons');
+            }
+            $text = $info['author'].' · '.$info['license'].' · Wikimedia Commons';
+
+            return $info['lokasi'] ? __('Foto: :credit', ['credit' => $text]) : __('Foto ilustrasi: :credit', ['credit' => $text]);
+        }
+
+        return null;
+    }
+
     public function getUrlAttribute(): string
     {
         $path = $this->image_path;

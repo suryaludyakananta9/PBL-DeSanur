@@ -167,3 +167,21 @@ composer security                                 # composer audit + security-ch
 |---|---|
 | Activity & Sequence Diagram (draw.io, SRS 4.4–4.5) | https://drive.google.com/file/d/10i27ntg40_1It_TjserTZ5fbXED7iwC5/view?usp=sharing |
 | Wireframe & Prototype (Figma, SRS 5.3) | https://www.figma.com/design/DlZjuYz5ePElzblEQJZ6aF/Wireframe-Prototype-DeSanur |
+
+## Hosting (demo publik)
+
+Repo ini siap dideploy ke **Render** (paket gratis, tanpa kartu kredit) memakai `Dockerfile` + `render.yaml`:
+
+1. Render → **New + → Blueprint** → pilih repo ini → **Apply**.
+2. Isi `DESANUR_ADMIN_PASSWORD` (password akun `admin@desanur.id`) saat diminta.
+3. Setelah status *Live*, buka `https://<nama-service>.onrender.com`.
+
+Catatan paket gratis: layanan tidur setelah 15 menit tanpa kunjungan (bangun ±1 menit), dan database SQLite
+dibuat ulang + diisi seeder setiap kontainer menyala, jadi akun/ulasan buatan pengunjung tidak permanen.
+Pratinjau tautan (WhatsApp/LinkedIn) memakai Open Graph di `layouts/app.blade.php` dan gambar `public/images/og-desanur.jpg`.
+
+## Sumber foto destinasi
+
+Foto lokasi asli diambil dari Wikimedia Commons (lisensi CC/Public domain, kredit di `config/desanur.php` dan
+tampil di halaman detail). Tempat usaha (kafe, spa, operator wisata) memakai foto Pexels berlabel
+**"Foto ilustrasi"** sampai tim mengunggah foto sendiri lewat menu Admin → Destinasi → Gambar.

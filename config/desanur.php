@@ -209,4 +209,42 @@ return [
         'planner' => 20,        // susun Trip Planner per IP
         'admin' => 60,          // aksi tulis admin
     ],
+
+    /*
+    | Kredit foto Wikimedia Commons (wajib untuk lisensi CC BY / CC BY-SA).
+    | lokasi = true  -> foto asli destinasi/kawasan Sanur ("Foto: ...")
+    | lokasi = false -> foto bertema sama tetapi lokasinya tidak dipastikan ("Foto ilustrasi: ...")
+    | Foto Pexels selalu ditandai "Foto ilustrasi · Pexels" (lihat DestinationImage::credit).
+    */
+    'image_credits' => [
+        'Pemandangan Pantai Sanur.jpg' => ['author' => 'Arthamade', 'license' => 'CC BY-SA 4.0', 'lokasi' => true],
+        'Le volcan Agung vu à Sanur (Bali).JPG' => ['author' => 'Guy Serriere', 'license' => 'CC BY-SA 3.0', 'lokasi' => true],
+        '250217 Sanur Beach 08.jpg' => ['author' => 'Aspere', 'license' => 'CC0', 'lokasi' => true],
+        '250217 Sanur Beach 03.jpg' => ['author' => 'Aspere', 'license' => 'CC0', 'lokasi' => true],
+        '250217 Sanur Beach 07.jpg' => ['author' => 'Aspere', 'license' => 'CC0', 'lokasi' => true],
+        'Sanur Beach, Bali.jpg' => ['author' => 'Sententiosus', 'license' => 'CC BY-SA 4.0', 'lokasi' => true],
+        'Museum Le Mayeur - 2025-02-17 - Andy Mabbett - 01.jpg' => ['author' => 'Andy Mabbett', 'license' => 'CC BY-SA 4.0', 'lokasi' => true],
+        'Museum Le Mayeur - 2025-02-17 - Andy Mabbett - 04.jpg' => ['author' => 'Andy Mabbett', 'license' => 'CC BY-SA 4.0', 'lokasi' => true],
+        'People Activity at Sanur Beach.jpg' => ['author' => 'Simonsiregar', 'license' => 'CC BY-SA 4.0', 'lokasi' => true],
+        'Parade Budaya SVF 2017.jpg' => ['author' => 'Mario P. Manalu', 'license' => 'CC BY-SA 4.0', 'lokasi' => true],
+        'Potret Layang-layang Tradisional Raksasa dan Bendera Merah Putih di Pantai Mertasari.jpg' => ['author' => 'Yohanes Nindito Adisuryo', 'license' => 'CC BY-SA 4.0', 'lokasi' => true],
+        'Layang-layang Tradisional Raksasa dan Bendera Merah Putih.jpg' => ['author' => 'Yohanes Nindito Adisuryo', 'license' => 'CC BY-SA 4.0', 'lokasi' => true],
+        'Festival Layang-layang Internasional Pantai Mertasari.jpg' => ['author' => 'Yohanes Nindito Adisuryo', 'license' => 'CC BY-SA 4.0', 'lokasi' => true],
+        'Offerings at Sanur Beach, Bali, Indonesia - panoramio.jpg' => ['author' => 'Rudi M', 'license' => 'CC BY-SA 3.0', 'lokasi' => true],
+        '019 Guardian, Pura Segara Sanur, Bali, photograph by Anandajoti Bhikkhu.jpg' => ['author' => 'Anandajoti Bhikkhu', 'license' => 'CC BY-SA 4.0', 'lokasi' => true],
+        'Morning in Sanur Beach, Bali.jpg' => ['author' => 'Danangtrihartanto', 'license' => 'CC BY-SA 4.0', 'lokasi' => true],
+        'Blanjong temple Bali-05.jpg' => ['author' => 'DayakSibiriak', 'license' => 'CC BY-SA 4.0', 'lokasi' => true],
+        'Blanjong temple Bali-02.jpg' => ['author' => 'DayakSibiriak', 'license' => 'CC BY-SA 4.0', 'lokasi' => true],
+        'Sanur Port SF0001.jpg' => ['author' => 'Stefan Fussan', 'license' => 'CC BY-SA 4.0', 'lokasi' => true],
+        'Upacara Melasti Masyarakat Hindu Bali.jpg' => ['author' => 'Ihsan ef', 'license' => 'CC BY-SA 4.0', 'lokasi' => false],
+        'Di Suatu Pagi Bersama Perahu Nelayan.jpg' => ['author' => 'Paco Pater', 'license' => 'CC BY-SA 4.0', 'lokasi' => true],
+        'Jukung Bali (Bali Traditional Boat).jpg' => ['author' => 'Budi Santoso Adji', 'license' => 'CC BY-SA 4.0', 'lokasi' => false],
+        'Pantai Sanur di waktu terbit matahari.jpg' => ['author' => 'Nleni1976', 'license' => 'CC BY-SA 4.0', 'lokasi' => true],
+        'ESEAP2018 Sunrise at Pantai Karang.jpg' => ['author' => '2ndoct', 'license' => 'CC BY-SA 4.0', 'lokasi' => true],
+        'Pagi di Sanur-1.jpg' => ['author' => 'Arthamade', 'license' => 'CC BY-SA 4.0', 'lokasi' => true],
+        'Sanur, Bali 2017-08-19 (2).jpg' => ['author' => 'Magul', 'license' => 'CC BY-SA 4.0', 'lokasi' => true],
+        'Bali Kite Festival (Padang Galak).jpg' => ['author' => 'Rarioj', 'license' => 'Public domain', 'lokasi' => true],
+        'Pelabuhan Sanur.jpg' => ['author' => 'Ardfeb', 'license' => 'CC BY-SA 4.0', 'lokasi' => true],
+        'Sanur Reef, Bali - Indonesia, seen from the air. (8296731590) (2).jpg' => ['author' => 'Andrew Thomas', 'license' => 'CC BY-SA 2.0', 'lokasi' => true],
+    ],
 ];

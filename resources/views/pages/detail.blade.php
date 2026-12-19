@@ -3,6 +3,7 @@
 @section('title', $d->display_name)
 @section('description', \Illuminate\Support\Str::limit($d->display_description, 150))
 @section('tone', 'dark')
+@section('og_image', $destination->cover_url)
 
 @section('subbar')
     <div class="crumbs">
@@ -29,6 +30,9 @@
         <p class="tagline" style="margin:0">{{ $d->opening_hours ? __('Buka :hours', ['hours' => $d->display_opening_hours]) : __('Kawasan Sanur, Bali') }}</p>
     </div>
     <span class="scroll-cue">{{ __('Gulir') }}</span>
+    @if ($cover = $d->images->first())
+        @if ($cover->credit)<span class="photo-credit">{{ $cover->credit }}</span>@endif
+    @endif
 </section>
 
 {{-- Ringkasan --}}
@@ -85,7 +89,7 @@
     <div class="wrap">
         <div @class(['gallery', 'single' => $d->images->count() === 1])>
             @foreach ($d->images->take(3) as $image)
-                <figure class="reveal"><img src="{{ $image->url }}" alt="{{ $image->display_alt }}" loading="lazy" data-fallback><figcaption>{{ $image->display_alt }}</figcaption></figure>
+                <figure class="reveal"><img src="{{ $image->url }}" alt="{{ $image->display_alt }}" loading="lazy" data-fallback><figcaption>{{ $image->display_alt }}@if ($image->credit)<small>{{ $image->credit }}</small>@endif</figcaption></figure>
             @endforeach
         </div>
     </div>
