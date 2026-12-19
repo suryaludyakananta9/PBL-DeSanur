@@ -158,3 +158,12 @@ composer security                                 # composer audit + security-ch
 | Destinasi yang dijadikan draft setelah tersimpan di itinerary tetap tampil di itinerary pemiliknya dengan tanda "Tidak tersedia lagi" (tanpa tautan Detail) | `pages/planner-result.blade.php`, `pages/itineraries.blade.php` | UC-09, UC-12 (alternative flow) |
 | Pemulihan backup (`desanur:restore`) | `app/Console/Commands/Restore.php` | KNF-05 |
 
+
+---
+
+## Dokumen & desain
+
+| Dokumen | Tautan |
+|---|---|
+| Activity & Sequence Diagram (draw.io, SRS 4.4–4.5) | https://drive.google.com/file/d/10i27ntg40_1It_TjserTZ5fbXED7iwC5/view?usp=sharing |
+| Wireframe & Prototype (Figma, SRS 5.3) | https://www.figma.com/design/DlZjuYz5ePElzblEQJZ6aF/Wireframe-Prototype-DeSanur |
