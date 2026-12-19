@@ -50,11 +50,6 @@ return [
             'description' => 'A black-sand beach north of Sanur that hosts the Bali Kite Festival. Strong winds and open skies make it a lovely place to watch the sunset.',
             'src' => ['name' => '591449ad2a', 'description' => '8c0c924b0f'],
         ],
-        'ekowisata-mangrove-tahura-ngurah-rai' => [
-            'name' => 'Tahura Ngurah Rai Mangrove Ecotourism',
-            'description' => 'Wooden boardwalks winding through the mangrove forest of the Ngurah Rai Grand Forest Park. Home to shorebirds and crabs, cool and educational for families.',
-            'src' => ['name' => '67a4297f6e', 'description' => 'e57168340d'],
-        ],
         'warung-mak-beng' => [
             'name' => 'Warung Mak Beng',
             'description' => 'A legendary warung since 1941 with one signature set: crispy fried fish, fish-head soup and its own sambal. Expect a short queue, but it is worth it.',
@@ -90,16 +85,6 @@ return [
             'description' => 'A family beach club in Segara Village with a pool, swings and a casual menu. Kids\' activities run on weekends.',
             'src' => ['name' => '2c5eabb531', 'description' => '6e5fb9d4ae'],
         ],
-        'sate-babi-bawah-pohon' => [
-            'name' => 'Sate Babi Bawah Pohon',
-            'description' => 'A simple stall under a shady tree, famous for charcoal-grilled pork satay with sambal matah. An icon among locals.',
-            'src' => ['name' => '846d2fd7cf', 'description' => '4d660cb555'],
-        ],
-        'warung-nasi-campur-sanur' => [
-            'name' => 'Warung Nasi Campur Sanur',
-            'description' => 'Balinese nasi campur with lawar, sate lilit, ayam betutu and sambal matah. A budget-friendly lunch near Sindhu Beach.',
-            'src' => ['name' => '16b82bf2ad', 'description' => '49c63c9256'],
-        ],
         'museum-le-mayeur' => [
             'name' => 'Le Mayeur Museum',
             'description' => 'The house-museum of Belgian painter Adrien-Jean Le Mayeur and legong dancer Ni Pollok on Sanur Beach. It holds paintings, carved furniture and a cross-cultural love story.',
@@ -130,11 +115,6 @@ return [
             'description' => 'One of Bali\'s best kitesurfing spots during the south-east trade winds (around June–September). Beginner courses with instructors are available.',
             'src' => ['name' => '28cabde7d6', 'description' => '80c45d1a7f'],
         ],
-        'bali-beach-golf-course' => [
-            'name' => 'Bali Beach Golf Course',
-            'description' => 'A 9-hole seaside golf course, one of the oldest in Bali, with views of the sea and Mount Agung on clear mornings.',
-            'src' => ['name' => '21274b48ec', 'description' => '9b079046ff'],
-        ],
         'pura-prasasti-blanjong' => [
             'name' => 'Blanjong Temple & Inscription',
             'description' => 'A stone inscription dated 914 AD, one of the oldest written records in Bali, kept in the Pura Blanjong temple complex. Modest clothing and a sarong are required.',
@@ -150,21 +130,6 @@ return [
             'description' => 'A bamboo yoga studio facing the sea in Sanur. Hatha, vinyasa and meditation classes for all levels; morning classes are the most popular.',
             'src' => ['name' => 'b7771f8336', 'description' => '4dacba1f2d'],
         ],
-        'yoga-pagi-pantai-sindhu' => [
-            'name' => 'Morning Yoga at Sindhu Beach',
-            'description' => 'A community yoga session on the sand at sunrise. Peaceful and simple: just bring a mat and some water.',
-            'src' => ['name' => '84fa0edecf', 'description' => '476871eae5'],
-        ],
-        'meditasi-sunrise-matahari-terbit' => [
-            'name' => 'Sunrise Meditation at Matahari Terbit',
-            'description' => 'Guided breathing meditation facing the eastern horizon, a gentle way to start the day in Sanur. Free if you practise on your own.',
-            'src' => ['name' => '10b1620814', 'description' => '07ff50d7d3'],
-        ],
-        'jamu-traditional-spa' => [
-            'name' => 'Jamu Traditional Spa',
-            'description' => 'A Javanese-Balinese spa with jamu herbal blends, body scrubs and traditional massage in a shady tropical garden.',
-            'src' => ['name' => 'c162a95d06', 'description' => 'd9aac685e9'],
-        ],
         'glo-day-spa-salon' => [
             'name' => 'Glo Day Spa & Salon',
             'description' => 'A modern day spa offering Balinese massage, reflexology and facials. Friendly prices for a short treatment after a bike ride.',
@@ -175,25 +140,10 @@ return [
             'description' => 'A beachfront resort spa with treatment rooms overlooking the garden and the sea. A premium choice for a long, relaxing session.',
             'src' => ['name' => 'c106be042d', 'description' => 'be18280312'],
         ],
-        'sudamala-spa-sanur' => [
-            'name' => 'Sudamala Spa Sanur',
-            'description' => 'Holistic Balinese treatments at the Sudamala boutique resort: massage, body scrubs and flower-bath rituals.',
-            'src' => ['name' => '4b7326dd27', 'description' => 'ae69374497'],
-        ],
-        'prama-sanur-beach-spa' => [
-            'name' => 'Prama Sanur Beach Spa',
-            'description' => 'A resort spa at the southern end of the beach walk, with hot-stone massage and couples\' treatments.',
-            'src' => ['name' => 'ea453af68d', 'description' => '10a85fe47a'],
-        ],
-        'pijat-pantai-tradisional-sanur' => [
-            'name' => 'Sanur Traditional Beach Massage',
-            'description' => 'Traditional massage by local therapists in a beachside gazebo. Simple, friendly and inexpensive. Ask the price before you start.',
-            'src' => ['name' => 'c4e155d53b', 'description' => '95a2165579'],
-        ],
         'sanur-village-festival' => [
             'name' => 'Sanur Village Festival',
-            'description' => 'Sanur\'s annual community festival (usually in August) with a food bazaar, performances, jukung races and cultural exhibitions. Exact dates are set by the organisers each year.',
-            'src' => ['name' => 'cdac362726', 'description' => '7839783145'],
+            'description' => 'Sanur\'s annual community festival since 2006, with a food bazaar, performances, jukung races and environmental activities. Dates and venue change every year, so check the organisers\' announcement.',
+            'src' => ['name' => 'cdac362726', 'description' => '2ab65190b2'],
         ],
         'festival-layang-layang-bali' => [
             'name' => 'Bali Kite Festival',
@@ -205,40 +155,85 @@ return [
             'description' => 'A purification procession before Nyepi: worshippers dressed in white carry sacred pratima to the sea. Watch respectfully from a polite distance.',
             'src' => ['name' => 'e6cb27cb7f', 'description' => '2eb1d7171c'],
         ],
-        'pawai-ogoh-ogoh-pengerupukan' => [
-            'name' => 'Pengerupukan Ogoh-Ogoh Parade',
-            'description' => 'On the eve of Nyepi, young people of each banjar parade giant ogoh-ogoh effigies around the village to baleganjur music. A wonderfully festive cultural experience.',
-            'src' => ['name' => '5cf1e5bc83', 'description' => '1274ba22d1'],
-        ],
         'piodalan-pura-segara-sanur' => [
             'name' => 'Piodalan at Pura Segara Sanur',
             'description' => 'A temple anniversary ceremony at Sanur\'s seaside temple with sacred dances and gamelan. Visitors must wear a sarong and follow the priest\'s guidance.',
             'src' => ['name' => 'e9d2b76a1a', 'description' => '1fc4aa46bc'],
-        ],
-        'turtle-conservation-and-education-center' => [
-            'name' => 'Turtle Conservation and Education Center',
-            'description' => 'A turtle conservation centre on Serangan Island (about 15 minutes from Sanur). Learn about the turtle life cycle and join hatchling releases in season.',
-            'src' => ['name' => 'd81d8e75ec', 'description' => '0eb1d1bc7b'],
         ],
         'pagi-nelayan-jukung-sanur' => [
             'name' => 'Sanur Jukung Fishermen at Dawn',
             'description' => 'Watch fishermen bring in their jukung and sell the morning catch. An authentic glimpse of daily coastal life.',
             'src' => ['name' => '4df3e47f20', 'description' => 'aaf87414eb'],
         ],
-        'pertunjukan-tari-kecak-barong' => [
-            'name' => 'Kecak & Barong Dance Performance',
-            'description' => 'Traditional Balinese performing arts on a village stage in the Sanur area. Schedules and venues may change, so please confirm with the organisers before you go.',
-            'src' => ['name' => '7a361f4cd4', 'description' => 'b61e4919c5'],
-        ],
         'penyeberangan-pelabuhan-sanur' => [
             'name' => 'Sanur Harbour Crossings',
             'description' => 'Sanur\'s new harbour for crossings to Nusa Penida, Lembongan and Ceningan. Busy with activity in the mornings.',
             'src' => ['name' => '2f97880f96', 'description' => '6fe19b6dd3'],
         ],
-        'sanur-weekend-market' => [
-            'name' => 'Sanur Weekend Market',
-            'description' => 'A weekend market of local products and home-cooked food. Location data has not been verified by the admin yet.',
-            'src' => ['name' => 'b0a098490a', 'description' => '9a822d5f68'],
+        'lilla-warung' => [
+            'name' => 'Lilla Warung',
+            'description' => 'A family-run warung in a quiet Sanur lane serving Balinese and Indonesian dishes with a few Western favourites. Friendly prices and a shady, traditional setting.',
+            'src' => ['name' => 'c82099e361', 'description' => 'e6ba297c0b'],
+        ],
+        'cafe-batu-jimbar' => [
+            'name' => 'Café Batu Jimbar',
+            'description' => 'A long-standing café on Sanur\'s main road with Indonesian and international dishes, homemade cakes and organic ingredients. An organic market is held out front every Sunday morning.',
+            'src' => ['name' => 'e0b4f9369a', 'description' => '3277dde095'],
+        ],
+        'icon-bali' => [
+            'name' => 'ICON Bali',
+            'description' => 'A beachfront shopping and culture centre in Sanur opened in June 2024: a floating market of Balinese snacks, an amphitheatre for dance performances, an IMAX cinema and a beach promenade. Free entry.',
+            'src' => ['name' => '8330909dfd', 'description' => '5694b22d34'],
+        ],
+        'umah-shakti-yoga' => [
+            'name' => 'Umah Shakti Yoga',
+            'description' => 'A yoga studio inside a leafy traditional Balinese compound, away from the beach crowds. Hatha, ashtanga, yin, vinyasa and prenatal classes for all levels.',
+            'src' => ['name' => '5a7e29ef6d', 'description' => 'a03f1262df'],
+        ],
+        'koa-shala-spa' => [
+            'name' => 'Koa Shala Spa',
+            'description' => 'A boutique spa on Sanur\'s main road offering Balinese massage, facials and calm treatment rooms. A local favourite after a bike ride.',
+            'src' => ['name' => '5f8999e45f', 'description' => 'a94cfa6fca'],
+        ],
+        'camelia-spa' => [
+            'name' => 'Camelia Spa',
+            'description' => 'A simple, clean local spa with affordable Balinese massage and reflexology. Open late, good for a short treatment.',
+            'src' => ['name' => '160d40aef5', 'description' => 'ae99f2d9d6'],
+        ],
+        'the-nest-beachside-spa' => [
+            'name' => 'The Nest Beachside Spa',
+            'description' => 'A beachside spa offering lymphatic drainage massage, facials and cooling body wraps after a day in the sun.',
+            'src' => ['name' => '7bb449e1c1', 'description' => '02124e89ca'],
+        ],
+        'shankha-spa-hyatt-regency-bali' => [
+            'name' => 'Shankha Spa, Hyatt Regency Bali',
+            'description' => 'A five-star resort spa with warm river stone massage, botanical hair treatments and shirodhara. A premium choice for a long, relaxing session.',
+            'src' => ['name' => 'b75d531f83', 'description' => '35f4cce0a8'],
+        ],
+        'sanctuary-toko' => [
+            'name' => 'Sanctuary Toko',
+            'description' => 'An affordable local massage place near ICON Bali offering Balinese and foot massage. No luxury frills, but clean and friendly.',
+            'src' => ['name' => 'ba9a4dbc98', 'description' => '5b54fc8540'],
+        ],
+        'parade-ogoh-ogoh-sanur-metangi' => [
+            'name' => 'Sanur Metangi Ogoh-Ogoh Parade',
+            'description' => 'A parade of ogoh-ogoh effigies made by youth groups from Sanur\'s customary villages, coordinated by the Sanur Development Foundation. Giant figures are paraded to baleganjur music around Mertasari Beach.',
+            'src' => ['name' => 'a1b88e3182', 'description' => '9e4be694e6'],
+        ],
+        'pesona-budaya-sanur-kauh' => [
+            'name' => 'Pesona Budaya Sanur Kauh',
+            'description' => 'An annual arts and culture festival by the Sanur Kauh village youth organisation: youth group performances, a baleganjur contest, a youth ambassador selection and a small-business bazaar.',
+            'src' => ['name' => '8577d01059', 'description' => 'e04df319d3'],
+        ],
+        'rare-angon-international-kite-festival' => [
+            'name' => 'Rare Angon International Kite Festival',
+            'description' => 'An international kite festival on Mertasari Beach that pairs traditional Balinese kites with creative kites from dozens of countries, plus baleganjur contests and workshops.',
+            'src' => ['name' => '089941e67a', 'description' => '7099c6b88b'],
+        ],
+        'sanur-sunday-market' => [
+            'name' => 'Sanur Sunday Market',
+            'description' => 'A monthly beachfront Sunday market with crafts, home-cooked food and local products. Whether it still runs has not been verified yet.',
+            'src' => ['name' => 'ea7e905012', 'description' => '717f971fa6'],
         ],
     ],
 
