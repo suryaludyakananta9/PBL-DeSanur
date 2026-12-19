@@ -481,3 +481,4 @@ html.intro-play .home-hero .hero-side { transform: translateY(18px); }
 
 .photo-pending{display:flex;flex-direction:column;gap:.6rem;align-items:flex-start;padding:2rem;border:1px dashed rgba(0,0,0,.25);border-radius:14px;background:rgba(0,0,0,.03)}
 .photo-pending span{opacity:.75}
+.dest-card .media .photo-credit-mini{position:absolute;left:10px;bottom:8px;font-size:11px;color:#fff;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:999px}

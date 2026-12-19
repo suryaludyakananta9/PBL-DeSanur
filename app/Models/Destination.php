@@ -110,7 +110,14 @@ class Destination extends Model
     {
         $image = $this->relationLoaded('images') ? $this->images->first() : $this->images()->first();
 
-        return $image?->url ?? asset(config('desanur.fallback_image'));
+        if ($image) {
+            return $image->url;
+        }
+
+        // Belum ada foto sendiri: foto asli dari Google Maps bila kunci API diisi.
+        return \App\Support\GoogleFoto::aktif() && $this->slug
+            ? \App\Support\GoogleFoto::url($this)
+            : asset(config('desanur.fallback_image'));
     }
 
     /** Label harga yang jujur (KNF-07): tidak ada data harga => "Belum ada data harga". */

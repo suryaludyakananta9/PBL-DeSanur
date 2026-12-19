@@ -3,7 +3,7 @@
 @section('title', $d->display_name)
 @section('description', \Illuminate\Support\Str::limit($d->display_description, 150))
 @section('tone', 'dark')
-@section('og_image', $destination->images->isNotEmpty() ? $destination->cover_url : asset('images/og-desanur.jpg'))
+@section('og_image', $destination->images->isNotEmpty() || \App\Support\GoogleFoto::aktif() ? $destination->cover_url : asset('images/og-desanur.jpg'))
 
 @section('subbar')
     <div class="crumbs">
@@ -32,6 +32,9 @@
     <span class="scroll-cue">{{ __('Gulir') }}</span>
     @if ($cover = $d->images->first())
         @if ($cover->credit)<span class="photo-credit">{{ $cover->credit }}</span>@endif
+    @endif
+    @if ($d->images->isEmpty() && \App\Support\GoogleFoto::aktif() && ($gf0 = \App\Support\GoogleFoto::daftar($d)[0] ?? null))
+        <span class="photo-credit">{{ __('Foto: :credit', ['credit' => $gf0['author'].' · Google Maps']) }}</span>
     @endif
 </section>
 
@@ -90,6 +93,16 @@
         <div @class(['gallery', 'single' => $d->images->count() === 1, 'duo' => $d->images->count() === 2])>
             @foreach ($d->images->take(4) as $image)
                 <figure class="reveal"><img src="{{ $image->url }}" alt="{{ $image->display_alt }}" loading="lazy" data-fallback><figcaption>{{ $image->display_alt }}@if ($image->credit)<small>{{ $image->credit }}</small>@endif</figcaption></figure>
+            @endforeach
+        </div>
+    </div>
+</section>
+@elseif (count($gfoto = \App\Support\GoogleFoto::daftar($d)))
+<section class="section" style="padding-bottom:0">
+    <div class="wrap">
+        <div @class(['gallery', 'single' => count($gfoto) === 1, 'duo' => count($gfoto) === 2])>
+            @foreach ($gfoto as $i => $foto)
+                <figure class="reveal"><img src="{{ \App\Support\GoogleFoto::url($d, $i) }}" alt="{{ $d->display_name }}" loading="lazy" data-fallback><figcaption>{{ $d->display_name }}<small>{{ __('Foto: :credit', ['credit' => $foto['author'].' · Google Maps']) }}</small></figcaption></figure>
             @endforeach
         </div>
     </div>

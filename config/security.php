@@ -60,7 +60,8 @@ return [
     | Redirect aman (open_redirect): server tidak pernah mengarahkan pengguna ke
     | host lain selain host aplikasi dan host di daftar ini.
     */
-    'redirect_allowed_hosts' => [],
+    // Hanya CDN foto Google Maps (dipakai rute foto-tempat untuk foto asli tempat).
+    'redirect_allowed_hosts' => ['lh3.googleusercontent.com', 'lh4.googleusercontent.com', 'lh5.googleusercontent.com', 'lh6.googleusercontent.com'],
 
     /*
     | Proxy tepercaya (header_injection): alamat reverse proxy / load balancer yang boleh

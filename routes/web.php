@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\GoogleFotoController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\Security\CspReportController;
@@ -14,6 +15,7 @@ Route::get('/', [PublicController::class, 'home'])->name('home');               
 Route::get('/explore', [PublicController::class, 'explore'])->name('explore');                    // UC-04 Explore Sanur
 Route::get('/cari', [PublicController::class, 'search'])->name('search');                         // UC-05 Smart Search & Filter
 Route::get('/destinasi/{slug}', [PublicController::class, 'detail'])->where('slug', '[A-Za-z0-9\-]+')->name('destination.detail'); // UC-06 Detail Destinasi
+Route::get('/foto-tempat/{slug}/{n}', [GoogleFotoController::class, 'show'])->where(['slug' => '[A-Za-z0-9\-]+', 'n' => '[0-3]'])->middleware('throttle:120,1')->name('foto.google'); // foto asli Google Maps
 Route::get('/rekomendasi', [PublicController::class, 'recommendation'])->name('recommendation');  // UC-07 Rekomendasi Rule-Based
 
 // UC-08 Trip Planner: form & pilihan destinasi publik; Generate, hasil, dan Google Maps wajib login.
