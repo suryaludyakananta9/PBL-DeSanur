@@ -478,3 +478,6 @@ html.intro-play .home-hero .hero-side { transform: translateY(18px); }
 
 /* Hasil rekomendasi: saat form dikirim, halaman melompat ke daftar hasil (penting di HP karena form panjang). */
 .reco-results { scroll-margin-top: 100px; outline: none; }
+
+.photo-pending{display:flex;flex-direction:column;gap:.6rem;align-items:flex-start;padding:2rem;border:1px dashed rgba(0,0,0,.25);border-radius:14px;background:rgba(0,0,0,.03)}
+.photo-pending span{opacity:.75}

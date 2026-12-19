@@ -3,7 +3,7 @@
 @section('title', $d->display_name)
 @section('description', \Illuminate\Support\Str::limit($d->display_description, 150))
 @section('tone', 'dark')
-@section('og_image', $destination->cover_url)
+@section('og_image', $destination->images->isNotEmpty() ? $destination->cover_url : asset('images/og-desanur.jpg'))
 
 @section('subbar')
     <div class="crumbs">
@@ -91,6 +91,16 @@
             @foreach ($d->images->take(4) as $image)
                 <figure class="reveal"><img src="{{ $image->url }}" alt="{{ $image->display_alt }}" loading="lazy" data-fallback><figcaption>{{ $image->display_alt }}@if ($image->credit)<small>{{ $image->credit }}</small>@endif</figcaption></figure>
             @endforeach
+        </div>
+    </div>
+</section>
+@else
+<section class="section" style="padding-bottom:0">
+    <div class="wrap">
+        <div class="photo-pending reveal">
+            <strong>{{ __('Foto asli tempat ini sedang diambil tim DeSanur.') }}</strong>
+            <span>{{ __('Kami tidak memakai foto ilustrasi. Sementara itu, lihat foto asli kiriman pengunjung di Google Maps.') }}</span>
+            <a class="btn btn-dark" href="https://www.google.com/maps/search/?api=1&query={{ urlencode($d->name.' Sanur Bali') }}" target="_blank" rel="noopener">{{ __('Lihat foto di Google Maps') }} →</a>
         </div>
     </div>
 </section>

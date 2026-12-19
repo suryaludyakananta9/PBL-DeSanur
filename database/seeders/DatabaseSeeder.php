@@ -205,7 +205,11 @@ class DatabaseSeeder extends Seeder
             // Foto milik tim di public/images/destinasi/<slug>-1.jpg, -2.jpg, ... selalu didahulukan
             // (lihat FotoLokal). Tanpa itu dipakai foto bersumber: kunci $img atau "wm:<nama file Wikimedia>".
             $paths = FotoLokal::forSlug($destination->slug)
-                ?: array_map(fn ($key) => str_starts_with($key, 'wm:') ? $this->wm(substr($key, 3)) : $img[$key], $imgs);
+                ?: array_values(array_filter(
+                    array_map(fn ($key) => str_starts_with($key, 'wm:') ? $this->wm(substr($key, 3)) : $img[$key], $imgs),
+                    // Hanya foto asli lokasi (Wikimedia/foto tim). Foto stok ilustrasi tidak dipakai lagi.
+                    fn ($path) => ! str_contains($path, 'pexels.com')
+                ));
             foreach ($paths as $i => $path) {
                 DestinationImage::create([
                     'destination_id' => $destination->id, 'image_path' => $path, 'alt_text' => Str::limit($name.', Sanur, Bali', 150, ''), 'sort_order' => $i,

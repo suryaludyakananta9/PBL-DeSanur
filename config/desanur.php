@@ -21,7 +21,7 @@ return [
     'hero_video_alt' => 'https://videos.pexels.com/video-files/38446689/16326083_1920_1440_30fps.mp4',
     'hero_poster' => 'https://images.pexels.com/photos/15559166/pexels-photo-15559166.jpeg?auto=compress&cs=tinysrgb&w=1920',
 
-    'fallback_image' => 'images/karang.jpg',
+    'fallback_image' => 'images/foto-menyusul.svg',
 
     /* Titik pusat kawasan Sanur untuk peta. */
     'center' => ['lat' => -8.6905, 'lng' => 115.2610],
