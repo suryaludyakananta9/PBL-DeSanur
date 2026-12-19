@@ -7,22 +7,21 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * SRS 5.1.1 - Tabel favorites
+     * id, user_id FK, destination_id FK, created_at
+     * Aturan UC-10: satu destinasi hanya dapat difavoritkan sekali per pengguna.
      */
     public function up(): void
     {
         Schema::create('favorites', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('destination_id')->constrained()->cascadeOnDelete();
-            $table->timestamps();
+            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignId('destination_id')->constrained('destinations')->cascadeOnDelete();
+            $table->timestamp('created_at')->nullable();
             $table->unique(['user_id', 'destination_id']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('favorites');

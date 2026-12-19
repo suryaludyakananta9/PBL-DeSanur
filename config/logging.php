@@ -52,6 +52,15 @@ return [
 
     'channels' => [
 
+        // Log keamanan DeSanur (OWASP A09): storage/logs/security-YYYY-MM-DD.log, disimpan 90 hari.
+        'security' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/security.log'),
+            'level' => 'info',
+            'days' => 90,
+            'replace_placeholders' => true,
+        ],
+
         'stack' => [
             'driver' => 'stack',
             'channels' => explode(',', (string) env('LOG_STACK', 'single')),

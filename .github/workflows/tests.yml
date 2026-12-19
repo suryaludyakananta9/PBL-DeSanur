@@ -1,0 +1,45 @@
+# Tes otomatis DeSanur: berjalan di setiap push dan Pull Request.
+# Memakai SQLite in-memory (phpunit.xml), jadi tidak butuh MySQL/MariaDB.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Siapkan PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, pdo_sqlite, sqlite3, gd, fileinfo, bcmath
+          coverage: none
+
+      - name: Siapkan Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependency PHP
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Install dependency JavaScript dan build aset
+        run: |
+          npm ci
+          npm run build
+
+      - name: Siapkan .env
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Cek gaya kode (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Jalankan tes
+        run: php artisan test

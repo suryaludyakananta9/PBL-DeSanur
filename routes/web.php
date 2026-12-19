@@ -1,47 +1,46 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\PublicController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\TravelerController;
-use App\Http\Controllers\AdminController;
+use App\Http\Controllers\LanguageController;
+use App\Http\Controllers\PublicController;
+use App\Http\Controllers\Security\CspReportController;
+use App\Http\Controllers\TripPlannerController;
+use Illuminate\Support\Facades\Route;
 
-Route::get('/', [PublicController::class, 'home'])->name('home');
-Route::get('/explore', [PublicController::class, 'explore'])->name('explore');
-Route::get('/search', [PublicController::class, 'search'])->name('search');
-Route::get('/destinasi/{slug}', [PublicController::class, 'detail'])->name('destination.detail');
-Route::get('/rekomendasi', [PublicController::class, 'recommendation'])->name('recommendation');
-Route::get('/trip-planner', [PublicController::class, 'planner'])->name('planner');
+/*
+| Navigasi Pengunjung & Wisatawan (SRS 5.3.1 - A)
+*/
+Route::get('/', [PublicController::class, 'home'])->name('home');                                  // Beranda
+Route::get('/explore', [PublicController::class, 'explore'])->name('explore');                    // UC-04 Explore Sanur
+Route::get('/cari', [PublicController::class, 'search'])->name('search');                         // UC-05 Smart Search & Filter
+Route::get('/destinasi/{slug}', [PublicController::class, 'detail'])->where('slug', '[A-Za-z0-9\-]+')->name('destination.detail'); // UC-06 Detail Destinasi
+Route::get('/rekomendasi', [PublicController::class, 'recommendation'])->name('recommendation');  // UC-07 Rekomendasi Rule-Based
 
+// UC-08 Trip Planner: form & pilihan destinasi publik; Generate, hasil, dan Google Maps wajib login.
+Route::prefix('trip-planner')->name('planner.')->group(function () {
+    Route::get('/', [TripPlannerController::class, 'index'])->name('index');
+    Route::post('/generate', [TripPlannerController::class, 'generate'])->middleware('throttle:planner')->name('generate');
+    Route::get('/hasil', [TripPlannerController::class, 'result'])->middleware('auth')->name('result');
+    Route::get('/lanjutkan', [TripPlannerController::class, 'resume'])->middleware(['auth', 'throttle:planner'])->name('resume');
+    Route::post('/pilihan/{destination}', [TripPlannerController::class, 'togglePick'])->middleware('throttle:planner')->name('pick');
+});
+
+// Bahasa tampilan: id / en (asli) atau bahasa lain via Google Translate; "auto" = ikuti perangkat.
+Route::get('/bahasa/{code}', LanguageController::class)
+    ->where('code', '[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}|auto')->middleware('throttle:personal')->name('language.switch');
+
+// UC-01, UC-02, UC-03 Autentikasi
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->name('login.post');
-    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->name('register.post');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.post'); // dibatasi 5x/menit di LoginRequest
+    Route::get('/registrasi', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/registrasi', [AuthController::class, 'register'])->middleware('throttle:register')->name('register.post');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-Route::middleware('auth')->prefix('traveler')->name('traveler.')->group(function () {
-    Route::get('/favorites', [TravelerController::class, 'favorites'])->name('favorites');
-    Route::post('/destinasi/{destination}/favorite', [TravelerController::class, 'toggleFavorite'])->name('favorite.toggle');
-    Route::post('/destinasi/{destination}/review', [TravelerController::class, 'review'])->name('review.store');
-    Route::get('/itineraries', [TravelerController::class, 'itineraries'])->name('itineraries');
-    Route::post('/itineraries', [TravelerController::class, 'storeItinerary'])->name('itinerary.store');
-    Route::delete('/itineraries/{itinerary}', [TravelerController::class, 'deleteItinerary'])->name('itinerary.delete');
-    Route::get('/profile', [TravelerController::class, 'profile'])->name('profile');
-});
+// Laporan pelanggaran Content-Security-Policy dari browser (tanpa CSRF, dibatasi 20/menit per IP).
+Route::post('/csp-report', CspReportController::class)
+    ->middleware('throttle:csp-report')->name('security.csp-report');
 
-Route::middleware(['auth','admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
-    Route::get('/destinations', [AdminController::class, 'destinations'])->name('destinations');
-    Route::post('/destinations', [AdminController::class, 'storeDestination'])->name('destinations.store');
-    Route::put('/destinations/{destination}', [AdminController::class, 'updateDestination'])->name('destinations.update');
-    Route::delete('/destinations/{destination}', [AdminController::class, 'deleteDestination'])->name('destinations.delete');
-    Route::get('/categories', [AdminController::class, 'categories'])->name('categories');
-    Route::post('/categories', [AdminController::class, 'storeCategory'])->name('categories.store');
-    Route::put('/categories/{category}', [AdminController::class, 'updateCategory'])->name('categories.update');
-    Route::delete('/categories/{category}', [AdminController::class, 'deleteCategory'])->name('categories.delete');
-    Route::get('/event-kuliner', [AdminController::class, 'eventKuliner'])->name('event-kuliner');
-    Route::get('/reviews', [AdminController::class, 'reviews'])->name('reviews');
-    Route::patch('/reviews/{review}', [AdminController::class, 'moderateReview'])->name('reviews.moderate');
-});
+require __DIR__.'/traveler.php';
+require __DIR__.'/admin.php';
