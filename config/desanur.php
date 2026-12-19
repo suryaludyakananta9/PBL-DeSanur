@@ -218,6 +218,7 @@ return [
     | Foto Pexels selalu ditandai "Foto ilustrasi · Pexels" (lihat DestinationImage::credit).
     */
     'image_credits' => [
+        '250216 Wikisource Conference Day 3 Photowalk 29.jpg' => ['author' => 'Aspere', 'license' => 'CC0', 'lokasi' => true],
         'Pemandangan Pantai Sanur.jpg' => ['author' => 'Arthamade', 'license' => 'CC BY-SA 4.0', 'lokasi' => true],
         'Le volcan Agung vu à Sanur (Bali).JPG' => ['author' => 'Guy Serriere', 'license' => 'CC BY-SA 3.0', 'lokasi' => true],
         '250217 Sanur Beach 08.jpg' => ['author' => 'Aspere', 'license' => 'CC0', 'lokasi' => 'kawasan'],
