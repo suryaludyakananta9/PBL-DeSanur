@@ -7,24 +7,42 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @include('partials.translate-head')
     <title>@hasSection('title')@yield('title') · @endif DeSanur · {{ __('Eksplorasi Wisata Sanur') }}</title>
-    <meta name="description" content="@yield('description', __('DeSanur: sistem informasi rekomendasi dan eksplorasi wisata kawasan Sanur, Bali. Explore, rekomendasi rule-based, dan Trip Planner.'))">
-    {{-- Pratinjau tautan (WhatsApp, LinkedIn, Telegram, X): Open Graph + Twitter Card --}}
+    <meta name="description" content="{{ trim($__env->yieldContent('description')) ?: __('DeSanur: sistem informasi rekomendasi dan eksplorasi wisata kawasan Sanur, Bali. Explore, rekomendasi rule-based, dan Trip Planner.') }}">
+    {{-- Pratinjau tautan (WhatsApp, LinkedIn, Telegram, X, Facebook): Open Graph + Twitter Card --}}
     @php
         $ogPageTitle = trim($__env->yieldContent('title'));
-        $ogTitle = $ogPageTitle !== '' ? $ogPageTitle.' · DeSanur' : 'DeSanur · '.__('Eksplorasi Wisata Sanur');
-        $ogImage = trim($__env->yieldContent('og_image')) ?: asset('images/og-desanur.jpg');
+        $ogTitle = $ogPageTitle !== '' && ! request()->routeIs('home') ? $ogPageTitle.' · DeSanur' : 'DeSanur · '.__('Eksplorasi Wisata Sanur');
+        $ogDescription = trim($__env->yieldContent('description')) ?: __('DeSanur: sistem informasi rekomendasi dan eksplorasi wisata kawasan Sanur, Bali. Explore, rekomendasi rule-based, dan Trip Planner.');
+        $ogCustomImage = trim($__env->yieldContent('og_image'));
+        $ogDefaultImage = asset('images/og-desanur.jpg');
+        $ogImage = $ogCustomImage !== '' ? $ogCustomImage : $ogDefaultImage;
+        $ogUrl = url()->current();
+        $ldJson = json_encode(['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => 'DeSanur', 'alternateName' => __('Eksplorasi Wisata Sanur'), 'url' => url('/'), 'inLanguage' => app()->getLocale()], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
     @endphp
-    <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="canonical" href="{{ $ogUrl }}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="DeSanur">
     <meta property="og:locale" content="{{ app()->isLocale('en') ? 'en_US' : 'id_ID' }}">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:locale:alternate" content="{{ app()->isLocale('en') ? 'id_ID' : 'en_US' }}">
+    <meta property="og:url" content="{{ $ogUrl }}">
     <meta property="og:title" content="{{ $ogTitle }}">
-    <meta property="og:description" content="@yield('description', __('DeSanur: sistem informasi rekomendasi dan eksplorasi wisata kawasan Sanur, Bali. Explore, rekomendasi rule-based, dan Trip Planner.'))">
+    <meta property="og:description" content="{{ $ogDescription }}">
     <meta property="og:image" content="{{ $ogImage }}">
+    <meta property="og:image:secure_url" content="{{ $ogImage }}">
+    @if ($ogImage === $ogDefaultImage)
+        <meta property="og:image:type" content="image/jpeg">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+    @endif
     <meta property="og:image:alt" content="{{ $ogTitle }}">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $ogTitle }}">
+    <meta name="twitter:description" content="{{ $ogDescription }}">
+    <meta name="twitter:image" content="{{ $ogImage }}">
+    <meta name="application-name" content="DeSanur">
+    <meta name="author" content="Tim PBL DeSanur · Politeknik Negeri Bali">
     <meta name="theme-color" content="#2a2420">
+    <script type="application/ld+json" nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">{!! $ldJson !!}</script>
     @include('partials/favicon')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
