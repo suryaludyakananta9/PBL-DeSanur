@@ -1,0 +1,12 @@
+{
+  "name": "DeSanur · Eksplorasi Wisata Sanur",
+  "short_name": "DeSanur",
+  "icons": [
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "theme_color": "#2a2420",
+  "background_color": "#2a2420",
+  "display": "standalone",
+  "start_url": "/"
+}
