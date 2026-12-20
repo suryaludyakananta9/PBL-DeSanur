@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Category;
 use App\Models\Destination;
+use App\Support\Like;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -57,7 +58,7 @@ class RecommendationService
                 $q->orWhereIn('category_id', $categoryIds);
             }
             foreach ($keywords as $word) {
-                $q->orWhere('name', 'like', '%'.$word.'%')->orWhere('description', 'like', '%'.$word.'%');
+                $q->orWhere('name', Like::operator(), '%'.$word.'%')->orWhere('description', Like::operator(), '%'.$word.'%');
             }
         });
     }

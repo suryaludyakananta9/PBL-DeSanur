@@ -1,0 +1,11 @@
+Foto asli DeSanur (hasil foto tim sendiri) diletakkan di folder ini.
+
+Nama file: <slug-destinasi>-1.jpg, <slug-destinasi>-2.jpg, <slug-destinasi>-3.jpg
+Contoh   : warung-mak-beng-1.jpg, warung-mak-beng-2.jpg, warung-mak-beng-3.jpg
+Slug     : lihat alamat halaman detail, mis. /destinasi/warung-mak-beng
+
+Syarat: landscape (mendatar), lebar minimal 1600 px, ukuran maksimal 1 MB per foto
+(kecilkan dulu di squoosh.app bila lebih besar), terang, tidak blur, tanpa wajah orang yang jelas.
+Foto pertama dipakai sebagai sampul.
+
+Lalu jalankan: php artisan desanur:foto-lokal   (atau migrate:fresh --seed)

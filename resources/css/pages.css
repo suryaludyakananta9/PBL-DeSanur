@@ -138,6 +138,11 @@ html.intro-play .home-hero .hero-side { transform: translateY(18px); }
 .gallery figure:hover img { transform: scale(1.04); }
 .gallery figcaption { position: absolute; left: 14px; bottom: 12px; color: #fff; font-size: 12px; letter-spacing: .1em; text-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
 .gallery.single { grid-template-columns: 1fr; grid-auto-rows: 520px; }
+.gallery.duo { grid-template-columns: 1fr 1fr; grid-auto-rows: 440px; }
+.gallery.duo figure:first-child { grid-row: auto; }
+.gallery figure:nth-child(4) { grid-column: 1 / -1; }
+.gallery figcaption small { display: block; margin-top: 4px; font-size: 10px; letter-spacing: .04em; opacity: .82; }
+.page-hero .photo-credit { position: absolute; right: 18px; bottom: 14px; z-index: 2; color: rgba(255, 255, 255, .78); font-size: 11px; letter-spacing: .04em; text-shadow: 0 1px 6px rgba(0, 0, 0, .55); }
 .gallery.single figure:first-child { grid-row: auto; }
 .map-block { display: grid; grid-template-columns: 1fr 380px; min-height: 520px; background: #fff; border: 1px solid var(--line); }
 .map-block .map { min-height: 520px; }
@@ -473,3 +478,7 @@ html.intro-play .home-hero .hero-side { transform: translateY(18px); }
 
 /* Hasil rekomendasi: saat form dikirim, halaman melompat ke daftar hasil (penting di HP karena form panjang). */
 .reco-results { scroll-margin-top: 100px; outline: none; }
+
+.photo-pending{display:flex;flex-direction:column;gap:.6rem;align-items:flex-start;padding:2rem;border:1px dashed rgba(0,0,0,.25);border-radius:14px;background:rgba(0,0,0,.03)}
+.photo-pending span{opacity:.75}
+.dest-card .media .photo-credit-mini{position:absolute;left:10px;bottom:8px;font-size:11px;color:#fff;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:999px}

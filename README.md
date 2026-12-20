@@ -167,3 +167,34 @@ composer security                                 # composer audit + security-ch
 |---|---|
 | Activity & Sequence Diagram (draw.io, SRS 4.4–4.5) | https://drive.google.com/file/d/10i27ntg40_1It_TjserTZ5fbXED7iwC5/view?usp=sharing |
 | Wireframe & Prototype (Figma, SRS 5.3) | https://www.figma.com/design/DlZjuYz5ePElzblEQJZ6aF/Wireframe-Prototype-DeSanur |
+
+## Hosting (demo publik): Vercel + Supabase
+
+Aplikasi berjalan di **Vercel Container Runtime** (paket Hobby gratis) memakai `Dockerfile.vercel`,
+dengan database **Supabase (PostgreSQL)**. Semua tes juga lulus di PostgreSQL.
+
+1. Supabase → New project (region Singapore) → **Connect** → salin *Session pooler* (host, port 5432, user `postgres.<ref>`, password).
+2. Vercel → Add New → Project → import repo ini (Framework: *Container*, terbaca dari `vercel.json`).
+3. Environment Variables: `APP_KEY` (dari `php artisan key:generate --show`), `APP_URL` (alamat vercel.app),
+   `DB_HOST`, `DB_PORT=5432`, `DB_DATABASE=postgres`, `DB_USERNAME`, `DB_PASSWORD`, `DESANUR_ADMIN_PASSWORD`.
+   Opsional tapi disarankan: `GOOGLE_PLACES_API_KEY` agar tempat yang belum punya foto sendiri menampilkan foto asli
+   dari Google Maps (lihat bagian di bawah).
+4. Deploy. Saat instance pertama menyala, `docker/vercel-start.sh` menjalankan migrate + seeder ke Supabase.
+
+Catatan: disk di Vercel tidak permanen. Foto destinasi yang diunggah lewat form Admin bisa hilang; unggah foto ke
+bucket publik Supabase Storage lalu tempel URL-nya di kolom URL gambar pada form Admin.
+Pratinjau tautan (WhatsApp/LinkedIn) memakai Open Graph di `layouts/app.blade.php` dan `public/images/og-desanur.jpg`.
+
+## Foto asli dari Google Maps (Places API)
+
+Tempat tanpa foto tim/Wikimedia mengambil foto asli lewat Places API (New) resmi: gambar tidak disalin ke server,
+browser diarahkan ke CDN Google, dan nama fotografer selalu tampil ("Foto: Nama · Google Maps").
+1. console.cloud.google.com → buat project → aktifkan **Places API (New)** → Billing (perlu kartu; ada kuota gratis bulanan).
+2. Credentials → Create API key → batasi ke *Places API (New)* saja.
+3. Isi `GOOGLE_PLACES_API_KEY` di `.env` (lokal) dan di Environment Variables Vercel. Tanpa kunci: tampil "Foto asli menyusul".
+
+## Sumber foto destinasi
+
+Foto lokasi asli diambil dari Wikimedia Commons (lisensi CC/Public domain, kredit di `config/desanur.php` dan
+tampil di halaman detail). Tempat usaha (kafe, spa, operator wisata) memakai foto Pexels berlabel
+**"Foto ilustrasi"** sampai tim mengunggah foto sendiri lewat menu Admin → Destinasi → Gambar.

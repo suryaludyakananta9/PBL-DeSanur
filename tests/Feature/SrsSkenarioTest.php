@@ -192,12 +192,12 @@ class SrsSkenarioTest extends TestCase
     {
         $kuliner = Category::where('slug', 'kuliner')->first();
         $this->actingAs($this->admin())->post('/admin/destinasi', [
-            'name' => 'Warung Uji Kuliner', 'category_id' => $kuliner->id, 'description' => 'Warung untuk uji integrasi.',
+            'name' => 'Abadi Warung Uji Kuliner', 'category_id' => $kuliner->id, 'description' => 'Warung untuk uji integrasi.',
             'status' => 'published', 'latitude' => '-8.69', 'longitude' => '115.26', 'price_min' => 10000, 'price_max' => 20000,
             'estimated_visit_minutes' => 45, 'opening_hours' => '08.00 – 20.00',
         ])->assertRedirect();
         auth()->logout();
-        $this->get('/explore?kategori=kuliner')->assertSee('Warung Uji Kuliner');
+        $this->get('/explore?kategori=kuliner')->assertSee('Abadi Warung Uji Kuliner');
     }
 
     public function test_it11_it12_middleware_role_dan_pengalihan_login(): void

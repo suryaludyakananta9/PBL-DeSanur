@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Support\Content;
 use App\Support\Format;
+use App\Support\GoogleFoto;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -110,7 +111,14 @@ class Destination extends Model
     {
         $image = $this->relationLoaded('images') ? $this->images->first() : $this->images()->first();
 
-        return $image?->url ?? asset(config('desanur.fallback_image'));
+        if ($image) {
+            return $image->url;
+        }
+
+        // Belum ada foto sendiri: foto asli dari Google Maps bila kunci API diisi.
+        return GoogleFoto::aktif() && $this->slug
+            ? GoogleFoto::url($this)
+            : asset(config('desanur.fallback_image'));
     }
 
     /** Label harga yang jujur (KNF-07): tidak ada data harga => "Belum ada data harga". */
