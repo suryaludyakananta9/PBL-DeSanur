@@ -33,7 +33,7 @@
         /* Gambar eksternal gagal dimuat -> pakai foto lokal (dipasang sedini mungkin) */
         document.addEventListener('error', function (e) {
             var t = e.target;
-            if (t && t.tagName === 'IMG' && t.hasAttribute('data-fallback') && !t.dataset.failed) { t.dataset.failed = '1'; t.src = '{{ asset(config('desanur.fallback_image')) }}'; }
+            if (t && t.tagName === 'IMG' && t.hasAttribute('data-fallback') && !t.dataset.failed) { t.dataset.failed = '1'; t.src = t.dataset.fallbackSrc || '{{ asset(config('desanur.fallback_image')) }}'; }
         }, true);
     </script>
     @stack('head')

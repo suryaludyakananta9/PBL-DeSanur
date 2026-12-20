@@ -23,7 +23,7 @@
 @section('content')
 {{-- Hero ala AYANA: label, judul serif besar, tagline miring --}}
 <section class="page-hero" data-tone="dark">
-    <div class="page-hero-media"><img src="{{ $d->cover_url }}" alt="{{ $d->cover_alt }}" data-fallback></div>
+    <div class="page-hero-media"><img src="{{ $d->images->isEmpty() && ! \App\Support\GoogleFoto::aktif() ? asset('images/hero-kosong.svg') : $d->cover_url }}" alt="{{ $d->cover_alt }}" data-fallback data-fallback-src="{{ asset('images/hero-kosong.svg') }}"></div>
     <div class="page-hero-inner" style="padding-top:calc(var(--header-h) + 140px)">
         <span class="eyebrow">{{ mb_strtoupper($d->zone_label) }} · {{ mb_strtoupper($d->category->display_name) }}</span>
         <h1 class="display display-lg split-line in" style="margin:0;max-width:16ch"><span>{{ $d->display_name }}</span></h1>
