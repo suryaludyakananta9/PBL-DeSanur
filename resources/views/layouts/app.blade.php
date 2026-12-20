@@ -8,6 +8,23 @@
     @include('partials.translate-head')
     <title>@hasSection('title')@yield('title') · @endif DeSanur · {{ __('Eksplorasi Wisata Sanur') }}</title>
     <meta name="description" content="@yield('description', __('DeSanur: sistem informasi rekomendasi dan eksplorasi wisata kawasan Sanur, Bali. Explore, rekomendasi rule-based, dan Trip Planner.'))">
+    {{-- Pratinjau tautan (WhatsApp, LinkedIn, Telegram, X): Open Graph + Twitter Card --}}
+    @php
+        $ogPageTitle = trim($__env->yieldContent('title'));
+        $ogTitle = $ogPageTitle !== '' ? $ogPageTitle.' · DeSanur' : 'DeSanur · '.__('Eksplorasi Wisata Sanur');
+        $ogImage = trim($__env->yieldContent('og_image')) ?: asset('images/og-desanur.jpg');
+    @endphp
+    <link rel="canonical" href="{{ url()->current() }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="DeSanur">
+    <meta property="og:locale" content="{{ app()->isLocale('en') ? 'en_US' : 'id_ID' }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:title" content="{{ $ogTitle }}">
+    <meta property="og:description" content="@yield('description', __('DeSanur: sistem informasi rekomendasi dan eksplorasi wisata kawasan Sanur, Bali. Explore, rekomendasi rule-based, dan Trip Planner.'))">
+    <meta property="og:image" content="{{ $ogImage }}">
+    <meta property="og:image:alt" content="{{ $ogTitle }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#2a2420">
     @include('partials/favicon')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +33,7 @@
         /* Gambar eksternal gagal dimuat -> pakai foto lokal (dipasang sedini mungkin) */
         document.addEventListener('error', function (e) {
             var t = e.target;
-            if (t && t.tagName === 'IMG' && t.hasAttribute('data-fallback') && !t.dataset.failed) { t.dataset.failed = '1'; t.src = '{{ asset(config('desanur.fallback_image')) }}'; }
+            if (t && t.tagName === 'IMG' && t.hasAttribute('data-fallback') && !t.dataset.failed) { t.dataset.failed = '1'; t.src = t.dataset.fallbackSrc || '{{ asset(config('desanur.fallback_image')) }}'; }
         }, true);
     </script>
     @stack('head')

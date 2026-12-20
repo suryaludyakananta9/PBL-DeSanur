@@ -210,6 +210,31 @@ return [
             'description' => 'A five-star resort spa with warm river stone massage, botanical hair treatments and shirodhara. A premium choice for a long, relaxing session.',
             'src' => ['name' => 'b75d531f83', 'description' => '35f4cce0a8'],
         ],
+        'the-matcha-sanur' => [
+            'name' => 'The Matcha Sanur',
+            'description' => 'A tiny matcha café on the Sanur beach walk near Le Mayeur Museum. Enjoy matcha drinks and doughnuts while watching the sunrise by the sea.',
+            'src' => ['name' => '1e20e9ec9d', 'description' => '899102c523'],
+        ],
+        'warung-krishna' => [
+            'name' => 'Warung Krishna',
+            'description' => 'A busy Balinese eatery on a quiet lane in Sanur Kauh, serving nasi campur and Balinese-spiced chicken and pork dishes.',
+            'src' => ['name' => '7a44a4a4bf', 'description' => '667dceba1d'],
+        ],
+        'naughty-nuris-warung-sanur' => [
+            'name' => 'Naughty Nuri\'s Warung Sanur',
+            'description' => 'The Sanur branch of the legendary Ubud warung famous for grilled pork ribs. Located on Jalan Bypass Ngurah Rai.',
+            'src' => ['name' => '8bef736e17', 'description' => '78dc36951c'],
+        ],
+        'men-tinggen-nasi-bali' => [
+            'name' => 'Men Tinggen Nasi Bali',
+            'description' => 'A Balinese rice warung open from afternoon until the early hours, a local favourite for spicy Balinese nasi campur.',
+            'src' => ['name' => '3f6ded33c2', 'description' => '109c3a7b90'],
+        ],
+        'parisi-french-cuisine' => [
+            'name' => 'Parisi French Cuisine',
+            'description' => 'A relaxed French restaurant in Sanur serving French-style breakfast through dinner.',
+            'src' => ['name' => 'a1ea3aecca', 'description' => '106f68ebc7'],
+        ],
         'sanctuary-toko' => [
             'name' => 'Sanctuary Toko',
             'description' => 'An affordable local massage place near ICON Bali offering Balinese and foot massage. No luxury frills, but clean and friendly.',
@@ -294,6 +319,7 @@ return [
             'sampai habis' => 'until sold out',
             'konfirmasi' => 'please confirm',
             'Tahunan' => 'Annual',
+            'Mulai' => 'From',
             'Musiman' => 'Seasonal',
             'umumnya' => 'usually',
             'Januari' => 'January',

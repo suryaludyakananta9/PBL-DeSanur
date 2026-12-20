@@ -4,6 +4,7 @@
     <div class="media">
         <img src="{{ $d->cover_url }}" alt="{{ $d->cover_alt }}" loading="lazy" data-fallback>
         <span class="tag">{{ $d->category->display_name }}</span>
+        @if ($d->images->isEmpty() && \App\Support\GoogleFoto::aktif())<span class="photo-credit-mini">{{ __('Foto: Google Maps') }}</span>@endif
         <div class="actions">
             <livewire:traveler.favorite.favorite-button :destination-id="$d->id" :key="'fav-'.$d->id" />
             @if ($showPick && $d->hasCoordinates())

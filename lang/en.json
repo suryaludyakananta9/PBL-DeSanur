@@ -629,5 +629,14 @@
     "Dihapus dari Trip Planner.": "Removed from Trip Planner.",
     "Status \":name\" diubah menjadi :status.": "Status of \":name\" changed to :status.",
     "Tidak tersedia lagi": "No longer available",
-    "Destinasi bertanda “Tidak tersedia lagi” sudah tidak ditampilkan di DeSanur, jadi halaman detailnya tidak bisa dibuka. Kamu bisa menghapusnya dari itinerary lalu simpan perubahan.": "Destinations marked “No longer available” are no longer listed on DeSanur, so their detail page cannot be opened. You can remove them from the itinerary and save your changes."
+    "Destinasi bertanda “Tidak tersedia lagi” sudah tidak ditampilkan di DeSanur, jadi halaman detailnya tidak bisa dibuka. Kamu bisa menghapusnya dari itinerary lalu simpan perubahan.": "Destinations marked “No longer available” are no longer listed on DeSanur, so their detail page cannot be opened. You can remove them from the itinerary and save your changes.",
+    "Foto ilustrasi · Pexels": "Illustrative photo · Pexels",
+    "Foto ilustrasi · Wikimedia Commons": "Illustrative photo · Wikimedia Commons",
+    "Foto: :credit": "Photo: :credit",
+    "Foto ilustrasi: :credit": "Illustrative photo: :credit",
+    "Foto kawasan Sanur: :credit": "Photo of the Sanur area: :credit",
+    "Foto asli tempat ini sedang diambil tim DeSanur.": "Real photos of this place are being taken by the DeSanur team.",
+    "Kami tidak memakai foto ilustrasi. Sementara itu, lihat foto asli kiriman pengunjung di Google Maps.": "We don't use stock illustrations. Meanwhile, see real visitor photos on Google Maps.",
+    "Lihat foto di Google Maps": "See photos on Google Maps",
+    "Foto: Google Maps": "Photo: Google Maps"
 }

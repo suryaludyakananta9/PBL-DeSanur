@@ -1,0 +1,12 @@
+#!/bin/sh
+# Dijalankan setiap instance Vercel menyala.
+# migrate & seeder aman diulang: migrate hanya menjalankan migration baru,
+# seeder dilewati bila data sudah ada (lihat DatabaseSeeder).
+set -e
+cd /app
+php artisan config:cache
+php artisan route:cache
+php artisan migrate --force --no-interaction || echo "migrate gagal, cek DB_* di Vercel"
+php artisan db:seed --force --no-interaction || true
+php artisan desanur:foto-lokal || true
+exec frankenphp run --config /etc/frankenphp/Caddyfile
