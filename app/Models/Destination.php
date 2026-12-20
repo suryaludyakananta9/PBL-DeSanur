@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Support\Content;
 use App\Support\Format;
+use App\Support\GoogleFoto;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -115,8 +116,8 @@ class Destination extends Model
         }
 
         // Belum ada foto sendiri: foto asli dari Google Maps bila kunci API diisi.
-        return \App\Support\GoogleFoto::aktif() && $this->slug
-            ? \App\Support\GoogleFoto::url($this)
+        return GoogleFoto::aktif() && $this->slug
+            ? GoogleFoto::url($this)
             : asset(config('desanur.fallback_image'));
     }
 

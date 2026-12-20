@@ -10,8 +10,8 @@ use App\Models\Favorite;
 use App\Models\Review;
 use App\Models\User;
 use App\Services\ItineraryService;
-use Illuminate\Database\Seeder;
 use App\Support\FotoLokal;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 /**

@@ -9,6 +9,7 @@ use App\Models\Favorite;
 use App\Models\Review;
 use App\Models\User;
 use App\Services\ItineraryService;
+use App\Services\RecommendationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -53,7 +54,7 @@ class BabEnamTest extends TestCase
         $res = $this->get('/rekomendasi?budget=300000&duration=5jam&zone=tengah&interests[]=pantai-laut')->assertOk();
         $html = $res->getContent();
         $this->assertGreaterThan(0, substr_count($html, '/destinasi/'), 'Daftar rekomendasi harus berisi destinasi.');
-        $first = app(\App\Services\RecommendationService::class)->recommend(['budget' => 300000, 'duration' => '5jam', 'zone' => 'tengah', 'interests' => ['pantai-laut']])->first();
+        $first = app(RecommendationService::class)->recommend(['budget' => 300000, 'duration' => '5jam', 'zone' => 'tengah', 'interests' => ['pantai-laut']])->first();
         $res->assertSee($first['destination']->display_name)->assertSee($first['reasons'][0]);
     }
 
