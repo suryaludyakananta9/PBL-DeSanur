@@ -229,7 +229,7 @@
         </div>
         <div class="footer-bottom">
             <span>© {{ date('Y') }} DeSanur · {{ __('PBL Teknologi Rekayasa Perangkat Lunak, Politeknik Negeri Bali') }}</span>
-            <span>{{ __('Peta © OpenStreetMap contributors · Foto: Pexels & Wikimedia Commons') }}</span>
+            <span>{{ __('Peta © OpenStreetMap contributors · Latar: Pexels · Foto destinasi: Wikimedia Commons & tim DeSanur') }}</span>
         </div>
     </div>
 </footer>
